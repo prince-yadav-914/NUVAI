@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUV AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eef2f8;color:#17243a}
+header{height:58px;background:#101b35;color:white;display:flex;align-items:center;padding:0 14px;gap:14px}
+#menuBtn{font-size:27px;background:none;border:0;color:white;cursor:pointer}
+.logo{font-size:21px;font-weight:bold}
+main{height:calc(100dvh - 58px);overflow:auto;padding:12px}
+#menu{display:none;position:fixed;z-index:10;top:58px;bottom:0;left:0;width:270px;max-width:82vw;background:#101b35;padding:18px 12px;box-shadow:8px 0 25px #0005}
+#menu.open{display:block}
+#shade{display:none;position:fixed;inset:58px 0 0;background:#0008;z-index:9}
+#shade.show{display:block}
+.nav{display:block;width:100%;padding:16px;margin:6px 0;border:0;border-radius:12px;background:transparent;color:white;text-align:left;font-size:17px}
+.nav.active{background:#29436f}
+.page{display:none;max-width:1100px;margin:auto}
+.page.active{display:block}
+h2{font-size:21px;margin:5px 0 14px}
+select,input{font-size:15px;padding:12px;border:1px solid #cbd5e1;border-radius:11px;background:white;min-width:0}
+button{cursor:pointer}
+.btn{background:#2563eb;color:white;border:0;border-radius:11px;padding:12px 17px;font-weight:bold;font-size:15px}
+.selects{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.selects select{width:100%}
+.classroom{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr);gap:12px}
+.teacherBox{background:linear-gradient(145deg,#dbeafe,#f8fafc);border-radius:17px;border:1px solid #cbd5e1;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px;position:relative;overflow:hidden}
+.teacherName{position:absolute;top:12px;left:14px;font-weight:bold;color:#17345e}
+#alex{width:min(90%,260px);height:270px;animation:float 3s ease-in-out infinite}
+#alex.talking .mouth{animation:talk .15s alternate infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes talk{to{transform:scaleY(2.3)}}
+.caption{width:100%;background:#fffdf0;border:1px solid #e5d8a8;border-radius:10px;padding:9px;text-align:center;font-size:13px}
+.boardBox{background:#d8e0e8;border-radius:17px;padding:10px;border:1px solid #bdc8d5;min-height:330px;display:flex;flex-direction:column}
+.boardTitle{font-weight:bold;margin:3px 0 9px}
+#board{flex:1;min-height:270px;background:#125039;border:10px solid #89572d;border-radius:5px;padding:20px;color:#fffbea;font-family:Georgia,serif;font-size:18px;line-height:1.65;white-space:pre-wrap;overflow:auto;box-shadow:inset 0 0 22px #0008}
+.card{background:white;border:1px solid #d5deea;border-radius:15px;padding:14px;margin-top:12px}
+.card h3{margin:0 0 8px;color:#214f99}
+.ask{display:flex;gap:8px;margin-top:10px}
+.ask input{flex:1;width:50%}
+#messages{height:calc(100dvh - 170px);min-height:280px;overflow:auto;background:white;border:1px solid #d5deea;border-radius:15px;padding:12px}
+.msg{padding:11px 13px;margin:8px 0;border-radius:12px;max-width:88%;white-space:pre-wrap;line-height:1.5}
+.bot{background:#eaf1ff}.user{background:#2563eb;color:white;margin-left:auto}
+.chatForm{display:flex;gap:8px;margin-top:10px}
+.chatForm input{flex:1;width:50%}
+canvas{width:100%;height:55dvh;min-height:250px;background:white;border:1px solid #cbd5e1;border-radius:12px;touch-action:none}
+@media(max-width:650px){
+ main{padding:9px}
+ .classroom{grid-template-columns:1fr}
+ .teacherBox{min-height:270px;max-height:290px}
+ #alex{height:215px;width:190px}
+ .boardBox{min-height:300px}
+ #board{min-height:240px}
+ .selects{gap:7px}
+ .selects select{font-size:13px;padding:10px 6px}
+}
+</style>
+</head>
+<body>
+<header>
+<button id="menuBtn" aria-label="Menu">☰</button>
+<div class="logo">NUV AI</div>
+</header>
+
+<div id="shade"></div>
+<nav id="menu">
+<button class="nav active" data-page="chat">💬 Chat</button>
+<button class="nav" data-page="drawing">🎨 Drawing Studio</button>
+<button class="nav" data-page="alexPage">👨‍🏫 Alex Teacher</button>
+</nav>
+
+<main>
+<section id="chat" class="page active">
+<h2>NUV AI Chat</h2>
+<div id="messages"><div class="msg bot">नमस्ते! अपना सवाल पूछिए।</div></div>
+<form class="chatForm" id="chatForm">
+<input id="chatInput" placeholder="अपना सवाल लिखें..." required>
+<button class="btn">Send</button>
+</form>
+</section>
+
+<section id="alexPage" class="page">
+<h2>Alex Teacher – Online Classroom</h2>
+<div class="selects">
+<select id="classSelect">
+<option value="">Choose Class</option>
+<option>Class 9</option><option>Class 10</option>
+<option>Class 11</option><option>Class 12</option>
+</select>
+<select id="subjectSelect"><option value="">Choose Subject</option></select>
+<select id="chapterSelect"><option value="">Choose Chapter</option></select>
+<select id="languageSelect"></select>
+</div>
+
+<div class="classroom">
+<div class="teacherBox">
+<div class="teacherName">Alex • Your Teacher</div>
+<svg id="alex" viewBox="0 0 260 330" aria-label="Alex cartoon teacher">
+<ellipse cx="130" cy="315" rx="80" ry="10" fill="#64748b" opacity=".3"/>
+<path d="M65 180 Q130 150 195 180 L215 306 Q130 326 45 306Z" fill="#2563a6" stroke="#173c68" stroke-width="5"/>
+<path d="M88 182 L130 215 L172 182 L158 300 L102 300Z" fill="#edf4ff"/>
+<path d="M95 188 L130 216 L165 188 L153 235 L130 248 L107 235Z" fill="#f5a623"/>
+<path d="M49 190 Q24 210 32 263 L54 271 L74 220Z" fill="#2563a6" stroke="#173c68" stroke-width="5"/>
+<path d="M190 185 Q222 192 227 232 L213 253 Q196 222 177 216Z" fill="#2563a6" stroke="#173c68" stroke-width="5"/>
+<circle cx="218" cy="250" r="13" fill="#d99a72"/>
+<rect x="113" y="145" width="34" height="42" rx="14" fill="#d99a72"/>
+<ellipse cx="130" cy="95" rx="69" ry="75" fill="#d99a72" stroke="#854f37" stroke-width="4"/>
+<path d="M62 91 Q49 20 126 20 Q194 13 199 87 Q178 59 153 57 Q110 78 62 63Z" fill="#25212a"/>
+<path d="M69 57 Q92 11 148 26 Q175 28 190 55 Q144 42 120 57Z" fill="#302a33"/>
+<ellipse cx="105" cy="103" rx="7" ry="10" fill="#172033"/>
+<ellipse cx="155" cy="103" rx="7" ry="10" fill="#172033"/>
+<circle cx="107" cy="100" r="2" fill="white"/>
+<circle cx="157" cy="100" r="2" fill="white"/>
+<path d="M121 126 Q130 132 140 125" stroke="#9a5c45" stroke-width="3" fill="none"/>
+<ellipse class="mouth" cx="130" cy="145" rx="9" ry="3" fill="#632f32"/>
+<path d="M87 88 Q103 79 116 87 M145 87 Q160 79 174 88" stroke="#25212a" stroke-width="5" fill="none"/>
+<rect x="82" y="96" width="42" height="28" rx="12" fill="none" stroke="#26384d" stroke-width="4"/>
+<rect x="137" y="96" width="42" height="28" rx="12" fill="none" stroke="#26384d" stroke-width="4"/>
+<path d="M124 108 L137 108" stroke="#26384d" stroke-width="4"/>
+</svg>
+<div class="caption" id="caption">नमस्ते! मैं Alex हूँ। आज क्या पढ़ना है?</div>
+</div>
+
+<div class="boardBox">
+<div class="boardTitle">Alex का Blackboard</div>
+<div id="board">WELCOME TO ALEX'S CLASS
+
+Class, Subject और Chapter चुनें।
+फिर Start Lesson दबाएँ।</div>
+</div>
+</div>
+
+<div class="card">
+<h3>Teacher Explanation</h3>
+<div id="explanation">Alex यहाँ अध्याय को आसान भाषा में समझाएगा।</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+<button class="btn" id="startLesson">Start Lesson</button>
+<button class="btn" id="speakBtn">🔊 Speak</button>
+<button class="btn" id="stopBtn">Stop</button>
+</div>
+<form class="ask" id="alexForm">
+<input id="alexQuestion" placeholder="Alex से सवाल पूछें..." required>
+<button class="btn">Ask</button>
+</form>
+</div>
+</section>
+
+<section id="drawing" class="page">
+<h2>Drawing Studio</h2>
+<canvas id="canvas"></canvas>
+<div style="display:flex;gap:8px;margin-top:10px">
+<button class="btn" id="clearBtn">Clear</button>
+<button class="btn" id="saveBtn">Save PNG</button>
+</div>
+</section>
+</main>
+
+<script>
+const menu=document.getElementById('menu'),shade=document.getElementById('shade');
+function closeMenu(){menu.classList.remove('open');shade.classList.remove('show')}
+document.getElementById('menuBtn').onclick=()=>{menu.classList.toggle('open');shade.classList.toggle('show')};
+shade.onclick=closeMenu;
+
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(b.dataset.page).classList.add('active');
+ closeMenu();
+});
+
+const languages=['Assamese','Bengali','Bodo','Dogri','Gujarati','Hindi','Kannada','Kashmiri','Konkani','Maithili','Malayalam','Manipuri','Marathi','Nepali','Odia','Punjabi','Sanskrit','Santali','Sindhi','Tamil','Telugu','Urdu'];
+const lang=document.getElementById('languageSelect');
+languages.forEach(v=>{let o=new Option(v,v);lang.add(o)});lang.value='Hindi';
+
+const syllabus={
+'Class 9':{
+'Mathematics':['Number Systems','Polynomials','Coordinate Geometry','Linear Equations in Two Variables','Lines and Angles','Triangles','Quadrilaterals','Circles','Heron’s Formula','Surface Areas and Volumes','Statistics'],
+'Science':['Matter in Our Surroundings','Is Matter Around Us Pure','Atoms and Molecules','Structure of the Atom','The Fundamental Unit of Life','Tissues','Motion','Force and Laws of Motion','Gravitation','Work and Energy','Sound'],
+'English':['The Fun They Had','The Sound of Music','The Little Girl','A Truly Beautiful Mind'],
+'Social Science':['The French Revolution','Socialism in Europe','Nazism and the Rise of Hitler','India: Size and Location','Physical Features of India','Drainage','Climate']
+},
+'Class 10':{
+'Mathematics':['Real Numbers','Polynomials','Pair of Linear Equations','Quadratic Equations','Arithmetic Progressions','Triangles','Coordinate Geometry','Introduction to Trigonometry','Circles','Statistics','Probability'],
+'Science':['Chemical Reactions and Equations','Acids, Bases and Salts','Metals and Non-metals','Carbon and its Compounds','Life Processes','Control and Coordination','Heredity','Light','Electricity','Magnetic Effects of Electric Current','Our Environment'],
+'English':['A Letter to God','Nelson Mandela','Two Stories about Flying','From the Diary of Anne Frank'],
+'Social Science':['The Rise of Nationalism in Europe','Nationalism in India','Resources and Development','Forest and Wildlife Resources','Power Sharing','Federalism']
+},
+'Class 11':{
+'Physics':['Units and Measurements','Motion in a Straight Line','Motion in a Plane','Laws of Motion','Work, Energy and Power','Gravitation','Thermodynamics','Waves'],
+'Chemistry':['Some Basic Concepts of Chemistry','Structure of Atom','Chemical Bonding','Thermodynamics','Equilibrium','Redox Reactions','Organic Chemistry'],
+'Biology':['The Living World','Biological Classification','Plant Kingdom','Animal Kingdom','Morphology of Flowering Plants','Cell: The Unit of Life','Biomolecules','Cell Cycle and Cell Division','Photosynthesis in Higher Plants','Respiration in Plants'],
+'Mathematics':['Sets','Relations and Functions','Trigonometric Functions','Complex Numbers','Linear Inequalities','Permutations and Combinations','Binomial Theorem','Sequences and Series']
+},
+'Class 12':{
+'Physics':['Electric Charges and Fields','Electrostatic Potential and Capacitance','Current Electricity','Moving Charges and Magnetism','Electromagnetic Induction','Alternating Current','Ray Optics','Wave Optics','Atoms','Nuclei','Semiconductor Electronics'],
+'Chemistry':['Solutions','Electrochemistry','Chemical Kinetics','Coordination Compounds','Haloalkanes and Haloarenes','Alcohols, Phenols and Ethers','Aldehydes and Ketones','Amines','Biomolecules'],
+'Biology':['Sexual Reproduction in Flowering Plants','Human Reproduction','Reproductive Health','Principles of Inheritance and Variation','Molecular Basis of Inheritance','Evolution','Human Health and Disease','Microbes in Human Welfare','Biotechnology: Principles and Processes','Ecosystem','Biodiversity and Conservation'],
+'Mathematics':['Relations and Functions','Inverse Trigonometric Functions','Matrices','Determinants','Continuity and Differentiability','Integrals','Differential Equations','Vector Algebra','Three Dimensional Geometry','Probability']
+}
+};
+
+function fill(select,items,placeholder){select.innerHTML='';select.add(new Option(placeholder,''));items.forEach(x=>select.add(new Option(x,x)))}
+const cls=document.getElementById('classSelect'),sub=document.getElementById('subjectSelect'),chap=document.getElementById('chapterSelect');
+cls.onchange=()=>{fill(sub,Object.keys(syllabus[cls.value]||{}),'Choose Subject');fill(chap,[],'Choose Chapter')};
+sub.onchange=()=>fill(chap,(syllabus[cls.value]||{})[sub.value]||[],'Choose Chapter');
+
+async function ai(prompt,mode){
+ const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,mode})});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||'Server error');return d.answer;
+}
+
+const alex=document.getElementById('alex'),board=document.getElementById('board');
+const caption=document.getElementById('caption'),explanation=document.getElementById('explanation');
+let speechText='';
+function lessonPrompt(question){
+ return `You are Alex, an accurate and friendly school teacher. Teach in ${lang.value}. Class: ${cls.value}. Subject: ${sub.value}. Chapter: ${chap.value}. Student question: ${question||'Teach this chapter from basics step by step.'}.
+Return exactly:
+BOARD:
+Short blackboard notes, headings, definitions, formulas and simple text diagrams.
+EXPLANATION:
+Explain step by step in age-appropriate simple language with examples.
+SPEECH:
+A natural spoken explanation in the selected language.`;
+}
+async function teach(question=''){
+ if(!cls.value||!sub.value||!chap.value){caption.textContent='पहले Class, Subject और Chapter चुनें।';return}
+ board.textContent='Alex lesson तैयार कर रहा है…';explanation.textContent='Please wait…';caption.textContent='Alex पढ़ा रहा है…';
+ try{
+  const answer=await ai(lessonPrompt(question),'teacher');
+  const b=answer.match(/BOARD:\s*([\s\S]*?)(?=EXPLANATION:|$)/i);
+  const e=answer.match(/EXPLANATION:\s*([\s\S]*?)(?=SPEECH:|$)/i);
+  const s=answer.match(/SPEECH:\s*([\s\S]*)/i);
+  board.textContent=b?b[1].trim():answer;
+  explanation.textContent=e?e[1].trim():answer;
+  speechText=s?s[1].trim():(e?e[1].trim():answer);
+  caption.textContent=cls.value+' • '+sub.value+' • '+chap.value;
+  speak(speechText);
+ }catch(err){board.textContent='AI server से connection नहीं हुआ।';explanation.textContent=err.message;caption.textContent='Server setup जाँचें।'}
+}
+function speak(t){
+ if(!t||!('speechSynthesis'in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);
+ const codes={'Hindi':'hi-IN','Bengali':'bn-IN','Gujarati':'gu-IN','Kannada':'kn-IN','Malayalam':'ml-IN','Marathi':'mr-IN','Nepali':'ne-NP','Odia':'or-IN','Punjabi':'pa-IN','Tamil':'ta-IN','Telugu':'te-IN','Urdu':'ur-IN'};
+ u.lang=codes[lang.value]||'en-IN';
+ u.onstart=()=>alex.classList.add('talking');
+ u.onend=()=>alex.classList.remove('talking');
+ speechSynthesis.speak(u);
+}
+document.getElementById('startLesson').onclick=()=>teach();
+document.getElementById('speakBtn').onclick=()=>speak(speechText);
+document.getElementById('stopBtn').onclick=()=>{speechSynthesis.cancel();alex.classList.remove('talking')};
+document.getElementById('alexForm').onsubmit=e=>{e.preventDefault();let q=document.getElementById('alexQuestion').value.trim();if(q){teach(q);e.target.reset()}};
+
+const messages=document.getElementById('messages');
+document.getElementById('chatForm').onsubmit=async e=>{
+ e.preventDefault();const input=document.getElementById('chatInput');const q=input.value.trim();if(!q)return;input.value='';
+ addMessage(q,'user');let wait=addMessage('सोच रहा हूँ…','bot');
+ try{wait.textContent=await ai(q,'chat')}catch(err){wait.textContent='AI server से connection नहीं हुआ: '+err.message}
+};
+function addMessage(t,c){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;messages.append(d);messages.scrollTop=messages.scrollHeight;return d}
+
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+function resizeCanvas(){let r=canvas.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle='#17243a'}
+setTimeout(resizeCanvas,100);window.addEventListener('resize',resizeCanvas);
+let drawing=false;
+canvas.onpointerdown=e=>{drawing=true;let r=canvas.getBoundingClientRect();ctx.beginPath();ctx.moveTo(e.clientX-r.left,e.clientY-r.top);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drawing)return;let r=canvas.getBoundingClientRect();ctx.lineTo(e.clientX-r.left,e.clientY-r.top);ctx.stroke()};
+canvas.onpointerup=()=>drawing=false;canvas.onpointercancel=()=>drawing=false;
+document.getElementById('clearBtn').onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
+document.getElementById('saveBtn').onclick=()=>{let a=document.createElement('a');a.download='NUV-Drawing.png';a.href=canvas.toDataURL();a.click()};
+</script>
+</body>
+</html>
