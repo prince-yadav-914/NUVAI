@@ -77,8 +77,10 @@ canvas{width:100%;height:55dvh;min-height:250px;background:white;border:1px soli
 <h2>NUV AI Chat</h2>
 <div id="messages"><div class="msg bot">नमस्ते! अपना सवाल पूछिए।</div></div>
 <form class="chatForm" id="chatForm">
-<input id="chatInput" placeholder="अपना सवाल लिखें..." required>
-<button class="btn">Send</button>
+<input id="chatInput" placeholder="अपना सवाल लिखें...">
+<button type="button" class="btn" id="photoBtn">📎 फोटो</button>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<button type="submit" class="btn">Send</button>
 </form>
 </section>
 
