@@ -262,10 +262,66 @@ document.getElementById('stopBtn').onclick=()=>{speechSynthesis.cancel();alex.cl
 document.getElementById('alexForm').onsubmit=e=>{e.preventDefault();let q=document.getElementById('alexQuestion').value.trim();if(q){teach(q);e.target.reset()}};
 
 const messages=document.getElementById('messages');
+const photoBtn=document.getElementById('photoBtn');
+const photoInput=document.getElementById('photoInput');
+let selectedPhoto=null;
+
+photoBtn.onclick=()=>photoInput.click();
+
+photoInput.onchange=()=>{
+ const file=photoInput.files[0];
+ if(!file)return;
+
+ if(file.size>8*1024*1024){
+   alert('फोटो 8MB से छोटी चुनें।');
+   photoInput.value='';
+   return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+   selectedPhoto=reader.result;
+   photoBtn.textContent='✅ फोटो चुनी गई';
+ };
+ reader.readAsDataURL(file);
+};
+
 document.getElementById('chatForm').onsubmit=async e=>{
- e.preventDefault();const input=document.getElementById('chatInput');const q=input.value.trim();if(!q)return;input.value='';
- addMessage(q,'user');let wait=addMessage('सोच रहा हूँ…','bot');
- try{wait.textContent=await ai(q,'chat')}catch(err){wait.textContent='AI server से connection नहीं हुआ: '+err.message}
+ e.preventDefault();
+
+ const input=document.getElementById('chatInput');
+ const q=input.value.trim();
+
+ if(!q&&!selectedPhoto)return;
+
+ const prompt=q||(selectedPhoto?'इस फोटो में क्या है?':'');
+ addMessage(prompt,'user');
+
+ let wait=addMessage('सोच रहा हूँ…','bot');
+
+ try{
+   const r=await fetch('/api/ask',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+       prompt:prompt,
+       mode:'chat',
+       image:selectedPhoto
+     })
+   });
+
+   const d=await r.json();
+   if(!r.ok)throw new Error(d.error||'Server error');
+   wait.textContent=d.answer;
+
+ }catch(err){
+   wait.textContent='Error: '+err.message;
+ }
+
+ input.value='';
+ selectedPhoto=null;
+ photoInput.value='';
+ photoBtn.textContent='📎 फोटो';
 };
 function addMessage(t,c){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;messages.append(d);messages.scrollTop=messages.scrollHeight;return d}
 
