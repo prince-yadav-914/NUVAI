@@ -625,6 +625,82 @@ $("saveBtn").onclick=()=>{
 window.addEventListener("beforeunload",()=>{
  if("speechSynthesis" in window)speechSynthesis.cancel();
 });
+ 
+// BOARD, CLASS, SUBJECT AND CHAPTER DROPDOWNS
+(function () {
+  const board = document.getElementById("boardSelect");
+  const cls = document.getElementById("classSelect");
+  const subject = document.getElementById("subjectSelect");
+  const chapter = document.getElementById("chapterSelect");
+
+  if (!board || !cls || !subject || !chapter) return;
+
+  function addOptions(select, items, firstText) {
+    select.innerHTML = "";
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = firstText;
+    select.appendChild(first);
+
+    items.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item;
+      option.textContent = item;
+      select.appendChild(option);
+    });
+  }
+
+  function updateSubjects() {
+    addOptions(subject, [], "Select Subject");
+    addOptions(chapter, [], "Select Subject First");
+
+    if (!board.value || !cls.value) return;
+
+    const number = Number(cls.value.replace("Class ", ""));
+    let subjects = [];
+
+    if (number <= 5) {
+      subjects = ["Hindi", "English", "Mathematics", "EVS"];
+    } else if (number <= 8) {
+      subjects = [
+        "Hindi", "English", "Mathematics",
+        "Science", "Social Science", "Sanskrit", "Computer Science"
+      ];
+    } else if (number <= 10) {
+      subjects = [
+        "Hindi", "English", "Mathematics",
+        "Science", "Social Science", "Sanskrit", "Computer Science"
+      ];
+    } else {
+      subjects = [
+        "Physics", "Chemistry", "Mathematics", "Biology",
+        "English", "Hindi", "History", "Geography",
+        "Political Science", "Economics", "Accountancy",
+        "Business Studies", "Computer Science"
+      ];
+    }
+
+    addOptions(subject, subjects, "Select Subject");
+  }
+
+  function updateChapters() {
+    if (!subject.value) {
+      addOptions(chapter, [], "Select Subject First");
+      return;
+    }
+
+    const chapters = Array.from(
+      { length: 20 },
+      (_, i) => "Chapter " + (i + 1)
+    );
+
+    addOptions(chapter, chapters, "Select Chapter");
+  }
+
+  board.addEventListener("change", updateSubjects);
+  cls.addEventListener("change", updateSubjects);
+  subject.addEventListener("change", updateChapters);
+})();
 </script>
 </body>
 </html>
