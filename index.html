@@ -8,315 +8,181 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:#eef2f8;
  color:#17243a;
 }
-
 header{
- height:58px;
+ height:60px;
  background:#101b35;
  color:white;
  display:flex;
  align-items:center;
- padding:0 14px;
- gap:14px;
-}
-
-#menuBtn{
- font-size:27px;
- background:none;
- border:0;
- color:white;
- cursor:pointer;
-}
-
-.logo{font-size:21px;font-weight:bold}
-
-main{
- height:calc(100dvh - 58px);
- overflow:auto;
- padding:12px;
-}
-
-#menu{
- display:none;
+ padding:0 15px;
+ gap:15px;
  position:fixed;
- z-index:10;
- top:58px;
- bottom:0;
+ top:0;
  left:0;
- width:270px;
- max-width:82vw;
- background:#101b35;
- padding:18px 12px;
+ right:0;
+ z-index:10;
 }
-
-#menu.open{display:block}
-
+header h2{margin:0;font-size:23px}
+#menuBtn{
+ background:none;border:0;color:white;
+ font-size:28px;cursor:pointer;
+}
 #shade{
- display:none;
- position:fixed;
- inset:58px 0 0;
- background:#0008;
- z-index:9;
+ display:none;position:fixed;inset:0;
+ background:#0008;z-index:19;
 }
-
 #shade.show{display:block}
-
+#menu{
+ position:fixed;top:60px;left:-270px;
+ width:250px;height:calc(100vh - 60px);
+ background:#101b35;color:white;
+ padding:15px;z-index:20;
+ transition:.25s;
+}
+#menu.open{left:0}
 .nav{
- display:block;
- width:100%;
- padding:15px;
- margin:6px 0;
- border:0;
- border-radius:12px;
- background:transparent;
- color:white;
- text-align:left;
- font-size:17px;
+ width:100%;padding:15px;margin-bottom:10px;
+ border:1px solid #34476e;border-radius:12px;
+ background:#19294c;color:white;
+ text-align:left;font-size:16px;
  cursor:pointer;
 }
-
-.nav.active{background:#29436f}
-
-.page{
- display:none;
- max-width:1100px;
- margin:auto;
+.nav.active{background:#245eea}
+main{
+ padding:80px 15px 25px;
+ max-width:1100px;margin:auto;
 }
-
+.page{display:none}
 .page.active{display:block}
-
-h2{
- font-size:21px;
- margin:5px 0 14px;
-}
-
-button{cursor:pointer}
-
-.btn{
- background:#2563eb;
- color:white;
- border:0;
- border-radius:11px;
- padding:12px 17px;
- font-weight:bold;
- font-size:15px;
-}
-
 .card{
- background:white;
- border:1px solid #d5deea;
- border-radius:15px;
- padding:14px;
- margin-top:12px;
+ background:white;border-radius:16px;
+ padding:18px;margin-bottom:15px;
+ box-shadow:0 3px 15px #17243a12;
 }
-
-.small{
- font-size:13px;
- color:#526174;
+h2{margin-top:0}
+input,select,textarea{
+ width:100%;padding:12px;margin:7px 0;
+ border:1px solid #cbd5e1;border-radius:9px;
+ font-size:16px;background:white;
 }
-
-.chatForm{
- display:flex;
- gap:8px;
- margin-top:10px;
+button{
+ cursor:pointer;
 }
-
-.chatForm input{
- flex:1;
- width:50%;
+.primary{
+ border:0;border-radius:10px;
+ background:#205bea;color:white;
+ padding:12px 18px;font-size:16px;
 }
-
-input,select{
- font-size:15px;
- padding:12px;
- border:1px solid #cbd5e1;
- border-radius:11px;
- background:white;
- min-width:0;
-}
-
+.danger{background:#e73535;color:white}
+.purple{background:#7628c9;color:white}
 #messages{
- height:calc(100dvh - 210px);
- min-height:250px;
- overflow:auto;
- background:white;
- border:1px solid #d5deea;
- border-radius:15px;
- padding:12px;
+ height:55vh;min-height:300px;
+ overflow-y:auto;padding:12px;
+ background:#f1f5fb;border-radius:12px;
 }
-
-.msg{
- padding:11px 13px;
- margin:8px 0;
- border-radius:12px;
- max-width:88%;
- white-space:pre-wrap;
- line-height:1.5;
+.message{
+ padding:12px;margin:9px 0;
+ border-radius:12px;white-space:pre-wrap;
+ line-height:1.5;max-width:90%;
 }
-
-.bot{background:#eaf1ff}
-
-.user{
- background:#2563eb;
- color:white;
- margin-left:auto;
+.message.user{
+ background:#dce8ff;margin-left:auto;
 }
-
+.message.bot{background:white}
+.chat-row{
+ display:flex;gap:8px;margin-top:12px;
+}
+.chat-row input{flex:1;min-width:0}
 #photoPreview{
- max-width:100px;
- max-height:80px;
- display:none;
- border-radius:8px;
+ display:block;max-width:120px;
+ max-height:120px;margin-top:8px;
+ border-radius:10px;
 }
-
-.selects{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:9px;
- margin-bottom:12px;
+#alexRoom{
+ background:linear-gradient(135deg,#dce8ff,#fff);
+ border-radius:18px;padding:12px;
 }
-
-.selects select{width:100%}
-
 .classroom{
  display:grid;
- grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr);
- gap:12px;
+ grid-template-columns: minmax(130px,30%) 1fr;
+ gap:12px;align-items:stretch;
 }
-
-.teacherBox{
- background:linear-gradient(145deg,#dbeafe,#f8fafc);
- border-radius:17px;
- border:1px solid #cbd5e1;
- min-height:330px;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:flex-end;
- padding:12px;
- position:relative;
- overflow:hidden;
+.teacher{
+ background:linear-gradient(160deg,#e7f0ff,#c7d8ff);
+ border-radius:15px;
+ display:flex;align-items:end;
+ justify-content:center;overflow:hidden;
+ min-height:300px;
 }
-
-.teacherName{
- position:absolute;
- top:12px;
- left:14px;
- font-weight:bold;
- color:#17345e;
+.teacher img{
+ width:100%;height:100%;
+ max-height:440px;object-fit:contain;
+ object-position:center bottom;
 }
-
-#alex{
- width:min(90%,260px);
- height:270px;
- animation:float 3s ease-in-out infinite;
-}
-
-#alex.talking .mouth{
- animation:talk .15s alternate infinite;
-}
-
-@keyframes float{
- 50%{transform:translateY(-5px)}
-}
-
-@keyframes talk{
- to{transform:scaleY(2.3)}
-}
-
-.caption{
- width:100%;
- background:#fffdf0;
- border:1px solid #e5d8a8;
+.board{
+ background:#075b42;color:white;
+ border:9px solid #9b6b36;
  border-radius:10px;
- padding:9px;
- text-align:center;
- font-size:13px;
-}
-
-.boardBox{
- background:#d8e0e8;
- border-radius:17px;
- padding:10px;
- border:1px solid #bdc8d5;
- min-height:330px;
- display:flex;
- flex-direction:column;
-}
-
-.boardTitle{
- font-weight:bold;
- margin:3px 0 9px;
-}
-
-#board{
- height:270px;
- min-height:270px;
- max-height:270px;
- background:#125039;
- border:10px solid #89572d;
- border-radius:5px;
- padding:16px;
- color:#fffbea;
- font-family:Georgia,serif;
- font-size:18px;
- line-height:1.55;
+ min-height:300px;padding:22px;
+ font-size:20px;line-height:1.7;
  white-space:pre-wrap;
- overflow:hidden;
+ overflow-wrap:anywhere;
 }
-
-.ask{
- display:flex;
- gap:8px;
+#caption{
+ background:white;border-radius:12px;
+ padding:14px;margin:12px 0;
+ line-height:1.6;
+}
+.controls{
+ display:flex;flex-wrap:wrap;gap:8px;
  margin-top:12px;
 }
-
-.ask input{flex:1;width:50%}
-
-canvas{
- width:100%;
- height:55dvh;
- min-height:250px;
- background:white;
- border:1px solid #cbd5e1;
+.controls button{
+ flex:1;min-width:120px;
+ border:0;border-radius:10px;
+ padding:13px 10px;
+ background:#205bea;color:white;
+ font-size:15px;
+}
+.controls .stop{background:#df3333}
+.controls .notes{background:#7628c9}
+#progressText{margin-top:12px;color:#43536d}
+.note{
+ padding:12px;background:#f0f4fa;
+ border-radius:10px;margin:10px 0;
+}
+.note button{
+ background:#df3333;color:white;
+ border:0;border-radius:7px;padding:7px 12px;
+}
+#canvas{
+ width:100%;height:380px;
+ background:white;border:2px solid #9aa9bd;
  border-radius:12px;
  touch-action:none;
 }
-
-.noteItem{
- padding:12px;
- background:#f1f5f9;
- border:1px solid #d5deea;
- border-radius:10px;
- margin:9px 0;
+.drawing-buttons{
+ display:flex;gap:10px;flex-wrap:wrap;
+ margin-top:10px;
 }
-
-.noteItem p{white-space:pre-wrap}
-
-@media(max-width:650px){
- main{padding:9px}
+footer{
+ text-align:center;color:#718096;
+ padding:20px;
+}
+@media(max-width:600px){
+ main{padding:75px 9px 15px}
  .classroom{grid-template-columns:1fr}
- .teacherBox{min-height:270px;max-height:290px}
- #alex{height:215px;width:190px}
- .boardBox{min-height:300px}
- #board{
-  height:240px;
-  min-height:240px;
-  max-height:240px;
-  font-size:16px;
-  padding:12px;
- }
- .selects{gap:7px}
- .selects select{
-  font-size:13px;
-  padding:10px 6px;
- }
+ .teacher{height:250px;min-height:250px}
+ .teacher img{max-height:250px}
+ .board{min-height:230px;font-size:17px}
+ .chat-row{flex-wrap:wrap}
+ .chat-row input{width:100%}
 }
 </style>
 </head>
@@ -324,490 +190,133 @@ canvas{
 <body>
 
 <header>
-<button id="menuBtn">☰</button>
-<div class="logo">NUV AI</div>
+ <button id="menuBtn">☰</button>
+ <h2>⚛ NUV AI</h2>
 </header>
 
 <div id="shade"></div>
 
 <nav id="menu">
-<button class="nav active" data-page="chat">💬 Chat</button>
-<button class="nav" data-page="drawing">🎨 Drawing Studio</button>
-<button class="nav" data-page="alexPage">👨‍🏫 Alex Teacher</button>
-<button class="nav" data-page="notesPage">📒 My Notes</button>
+ <button class="nav active" data-page="chat">💬 Chat</button>
+ <button class="nav" data-page="drawing">🎨 Drawing Studio</button>
+ <button class="nav" data-page="alexPage">👨‍🏫 Alex Teacher</button>
+ <button class="nav" data-page="notes">📒 My Notes</button>
 </nav>
 
 <main>
 
-<!-- CHAT -->
 <section id="chat" class="page active">
-<h2>NUV AI Chat</h2>
-
-<div id="messages">
-<div class="msg bot">नमस्ते! अपना सवाल पूछिए।</div>
-</div>
-
-<form class="chatForm" id="chatForm">
-<input id="chatInput" placeholder="अपना सवाल लिखें..." required>
-
-<input type="file" id="photoInput" accept="image/*" hidden>
-
-<button type="button" class="btn" id="photoBtn">📷</button>
-<button class="btn">भेजें</button>
-</form>
-
-<img id="photoPreview" alt="चुनी हुई फोटो">
+ <div class="card">
+  <h2>💬 NUV AI Chat</h2>
+  <div id="messages"></div>
+  <form id="chatForm">
+   <div class="chat-row">
+    <input id="chatInput" placeholder="अपना सवाल लिखें..." autocomplete="off">
+    <button class="primary" type="submit">भेजें</button>
+   </div>
+   <input id="photoInput" type="file" accept="image/*" hidden>
+   <button class="primary" type="button" id="photoBtn">📷 फोटो भेजें</button>
+   <img id="photoPreview" style="display:none">
+  </form>
+ </div>
 </section>
 
-<!-- ALEX -->
 <section id="alexPage" class="page">
-<h2>Alex Teacher – ऑनलाइन कक्षा</h2>
+ <div class="card">
+  <h2>👨‍🏫 Alex की क्लास</h2>
 
-<div class="selects">
-<select id="classSelect">
-<option value="">कक्षा चुनें</option>
-<option>Class 9</option>
-<option>Class 10</option>
-<option>Class 11</option>
-<option>Class 12</option>
-</select>
+  <select id="classSelect">
+   <option value="">कक्षा चुनें</option>
+   <option>कक्षा 6</option>
+   <option>कक्षा 7</option>
+   <option>कक्षा 8</option>
+   <option>कक्षा 9</option>
+   <option>कक्षा 10</option>
+   <option>कक्षा 11</option>
+   <option>कक्षा 12</option>
+  </select>
 
-<select id="subjectSelect">
-<option value="">विषय चुनें</option>
-</select>
+  <select id="subjectSelect">
+   <option value="">विषय चुनें</option>
+   <option>विज्ञान</option>
+   <option>गणित</option>
+   <option>हिंदी</option>
+   <option>अंग्रेजी</option>
+   <option>सामाजिक विज्ञान</option>
+  </select>
 
-<select id="chapterSelect">
-<option value="">अध्याय चुनें</option>
-</select>
+  <input id="chapterSelect" placeholder="अध्याय का नाम लिखें">
 
-<select id="languageSelect">
-<option value="Hindi">हिंदी</option>
-<option value="English">English</option>
-<option value="Bengali">বাংলা</option>
-<option value="Gujarati">ગુજરાતી</option>
-<option value="Marathi">मराठी</option>
-<option value="Tamil">தமிழ்</option>
-<option value="Telugu">తెలుగు</option>
-<option value="Punjabi">ਪੰਜਾਬੀ</option>
-<option value="Urdu">اردو</option>
-<option value="Kannada">ಕನ್ನಡ</option>
-<option value="Malayalam">മലയാളം</option>
-<option value="Odia">ଓଡ଼ିଆ</option>
-</select>
-</div>
+  <select id="languageSelect">
+   <option value="Hindi">हिंदी</option>
+   <option value="English">English</option>
+   <option value="Bengali">বাংলা</option>
+   <option value="Gujarati">ગુજરાતી</option>
+   <option value="Marathi">मराठी</option>
+   <option value="Tamil">தமிழ்</option>
+   <option value="Telugu">తెలుగు</option>
+   <option value="Punjabi">ਪੰਜਾਬੀ</option>
+   <option value="Urdu">اردو</option>
+   <option value="Kannada">ಕನ್ನಡ</option>
+   <option value="Malayalam">മലയാളം</option>
+   <option value="Odia">ଓଡ଼ିଆ</option>
+  </select>
+ </div>
 
-<div class="classroom">
+ <div id="alexRoom">
+  <div class="classroom">
+   <div class="teacher">
+    <img src="alex.png" alt="Alex 3D Cartoon Teacher">
+   </div>
+   <div class="board" id="board">
+    नमस्ते! मैं Alex हूँ।
+    अपनी कक्षा, विषय और अध्याय चुनिए।
+   </div>
+  </div>
 
-<div class="teacherBox">
-<div class="teacherName">Alex • आपका शिक्षक</div>
+  <div id="caption">
+   नमस्ते! आज हम साथ में पढ़ाई करेंगे।
+  </div>
 
-<svg id="alex" viewBox="0 0 260 330">
-<ellipse cx="130" cy="315" rx="80" ry="10" fill="#64748b" opacity=".3"/>
-<path d="M65 180 Q130 150 195 180 L215 306 Q130 326 45 306Z" fill="#2563a6" stroke="#173c68" stroke-width="5"/>
-<path d="M88 182 L130 215 L172 182 L158 300 L102 300Z" fill="#edf4ff"/>
-<path d="M95 188 L130 216 L165 188 L153 235 L130 248 L107 235Z" fill="#f5a623"/>
-<path d="M49 190 Q24 210 32 263 L54 271 L74 220Z" fill="#2563a6" stroke="#173c68" stroke-width="5"/>
-<path d="M190 185 Q222 192 227 232 L213 253 Q196 222 177 216Z" fill="#2563a6" stroke="#173c68" stroke-width="5"/>
-<circle cx="218" cy="250" r="13" fill="#d99a72"/>
-<rect x="113" y="145" width="34" height="42" rx="14" fill="#d99a72"/>
-<ellipse cx="130" cy="95" rx="69" ry="75" fill="#d99a72" stroke="#854f37" stroke-width="4"/>
-<path d="M62 91 Q49 20 126 20 Q194 13 199 87 Q178 59 153 57 Q110 78 62 63Z" fill="#25212a"/>
-<path d="M69 57 Q92 11 148 26 Q175 28 190 55 Q144 42 120 57Z" fill="#302a33"/>
-<ellipse cx="105" cy="103" rx="7" ry="10" fill="#172033"/>
-<ellipse cx="155" cy="103" rx="7" ry="10" fill="#172033"/>
-<circle cx="107" cy="100" r="2" fill="white"/>
-<circle cx="157" cy="100" r="2" fill="white"/>
-<path d="M121 126 Q130 132 140 125" stroke="#9a5c45" stroke-width="3" fill="none"/>
-<ellipse class="mouth" cx="130" cy="145" rx="9" ry="3" fill="#632f32"/>
-<path d="M87 88 Q103 79 116 87 M145 87 Q160 79 174 88" stroke="#25212a" stroke-width="5" fill="none"/>
-<rect x="82" y="96" width="42" height="28" rx="12" fill="none" stroke="#26384d" stroke-width="4"/>
-<rect x="137" y="96" width="42" height="28" rx="12" fill="none" stroke="#26384d" stroke-width="4"/>
-<path d="M124 108 L137 108" stroke="#26384d" stroke-width="4"/>
-</svg>
+  <div class="controls">
+   <button id="startLesson">▶ पढ़ाई शुरू करें</button>
+   <button id="continueLesson">▶ आगे पढ़ें</button>
+   <button id="speakBtn">🔊 दोबारा सुनें</button>
+   <button id="stopBtn" class="stop" disabled>■ रोकें</button>
+   <button id="openNotes" class="notes">📒 My Notes</button>
+  </div>
+  <div id="progressText">प्रगति: 0/6</div>
 
-<div class="caption" id="caption">
-नमस्ते! मैं Alex हूँ। आज क्या पढ़ना है?
-</div>
-</div>
-
-<div class="boardBox">
-<div class="boardTitle">📖 Alex का ब्लैकबोर्ड</div>
-<div id="board">
-स्वागत है!
-
-कक्षा, विषय और अध्याय चुनें।
-फिर पढ़ाई शुरू करें।
-</div>
-</div>
-
-</div>
-
-<div class="card">
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="btn" id="startLesson">▶ पढ़ाई शुरू करें</button>
-<button class="btn" id="continueLesson">▶ आगे पढ़ें</button>
-<button class="btn" id="speakBtn">🔊 दोबारा सुनें</button>
-<button class="btn" id="stopBtn">⏹ रोकें</button>
-</div>
-
-<form class="ask" id="alexForm">
-<input id="alexQuestion" placeholder="Alex से सवाल पूछें..." required>
-<button class="btn">पूछें</button>
-</form>
-
-<p class="small" id="progressText">
-आपकी पढ़ाई की प्रगति अपने-आप सेव होगी।
-</p>
-</div>
+  <form id="alexForm">
+   <input id="alexQuestion" placeholder="Alex से सवाल पूछें...">
+   <button class="primary" type="submit">पूछें</button>
+  </form>
+ </div>
 </section>
 
-<!-- NOTES -->
-<section id="notesPage" class="page">
-<h2>📒 My Notes – मेरे नोट्स</h2>
-<p class="small">Alex द्वारा पढ़ाए गए पॉइंट और आपके सवाल यहाँ सेव होंगे।</p>
-<div id="notesList"></div>
-<button class="btn" id="downloadNotes">⬇ नोट्स डाउनलोड करें</button>
+<section id="notes" class="page">
+ <div class="card">
+  <h2>📒 My Notes</h2>
+  <div id="notesList"></div>
+  <button id="downloadNotes" class="primary">⬇ नोट्स डाउनलोड करें</button>
+ </div>
 </section>
 
-<!-- DRAWING -->
 <section id="drawing" class="page">
-<h2>Drawing Studio</h2>
-<canvas id="canvas"></canvas>
-
-<div style="display:flex;gap:8px;margin-top:10px">
-<button class="btn" id="clearBtn">साफ करें</button>
-<button class="btn" id="saveBtn">PNG सेव करें</button>
-</div>
+ <div class="card">
+  <h2>🎨 Drawing Studio</h2>
+  <canvas id="canvas"></canvas>
+  <div class="drawing-buttons">
+   <button id="clearBtn" class="primary danger">साफ करें</button>
+   <button id="saveBtn" class="primary">चित्र सेव करें</button>
+  </div>
+ </div>
 </section>
 
 </main>
 
+<footer>Learn • Practice • Grow with NUV AI</footer>
 
-<script>
-const $=id=>document.getElementById(id);
-
-let currentPage='chat';
-let lessonPoint=1;
-let stopLesson=false;
-let speaking=false;
-let currentPhoto='';
-let drawingReady=false;
-
-const langInfo={
- Hindi:{code:'hi-IN',name:'Hindi'},
- English:{code:'en-US',name:'English'},
- Bengali:{code:'bn-IN',name:'Bengali'},
- Gujarati:{code:'gu-IN',name:'Gujarati'},
- Marathi:{code:'mr-IN',name:'Marathi'},
- Tamil:{code:'ta-IN',name:'Tamil'},
- Telugu:{code:'te-IN',name:'Telugu'},
- Punjabi:{code:'pa-IN',name:'Punjabi'},
- Urdu:{code:'ur-IN',name:'Urdu'},
- Kannada:{code:'kn-IN',name:'Kannada'},
- Malayalam:{code:'ml-IN',name:'Malayalam'},
- Odia:{code:'or-IN',name:'Odia'}
-};
-
-function selectedLang(){
- return $('languageSelect').value||'Hindi';
-}
-function langCode(){
- return (langInfo[selectedLang()]||langInfo.Hindi).code;
-}
-function speak(text){
- if(!('speechSynthesis' in window))return;
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);
- u.lang=langCode();
- const voices=speechSynthesis.getVoices();
- const voice=voices.find(v=>v.lang.toLowerCase()===u.lang.toLowerCase())
- ||voices.find(v=>v.lang.toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));
- if(voice)u.voice=voice;
- speechSynthesis.speak(u);
-}
-function stopVoice(){
- if('speechSynthesis' in window)speechSynthesis.cancel();
-}
-
-async function ai(prompt,mode='chat',imageData){
- const r=await fetch('/api/ask',{
-  method:'POST',
-  headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({
-   prompt,mode,
-   image:imageData||undefined
-  })
- });
- const d=await r.json();
- if(!r.ok)throw new Error(d.error||'Server error');
- return d.answer||'मुझे जवाब नहीं मिला।';
-}
-
-function showPage(page){
- currentPage=page;
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- const target=$(page);
- if(target)target.classList.add('active');
- $('menu').classList.remove('show');
- $('shade').classList.remove('show');
- if(page==='drawing')setTimeout(setupCanvas,100);
-}
-$('menuBtn').onclick=()=>{
- $('menu').classList.toggle('show');
- $('shade').classList.toggle('show');
-};
-$('shade').onclick=()=>{
- $('menu').classList.remove('show');
- $('shade').classList.remove('show');
-};
-document.querySelectorAll('[data-page]').forEach(btn=>{
- btn.onclick=()=>showPage(btn.dataset.page);
-});
-
-function addMessage(who,message){
- const div=document.createElement('div');
- div.className='message '+(who==='user'?'user':'bot');
- div.textContent=message;
- $('messages').appendChild(div);
- $('messages').scrollTop=$('messages').scrollHeight;
- return div;
-}
-
-$('chatInput').required=false;
-$('photoBtn').onclick=()=>$('photoInput').click();
-$('photoInput').onchange=e=>{
- const file=e.target.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  currentPhoto=reader.result;
-  $('photoPreview').textContent='फोटो चुनी गई है।';
- };
- reader.readAsDataURL(file);
-};
-
-$('chatForm').onsubmit=async e=>{
- e.preventDefault();
- const question=$('chatInput').value.trim();
- if(!question&&!currentPhoto)return;
- addMessage('user',question||'इस फोटो के बारे में बताओ।');
- const photo=currentPhoto;
- $('chatInput').value='';
- currentPhoto='';
- $('photoInput').value='';
- $('photoPreview').textContent='';
- const waiting=addMessage('bot','NUV AI सोच रहा है…');
- try{
-  const answer=await ai(question||'इस फोटो को ध्यान से देखकर समझाओ।','chat',photo);
-  waiting.textContent=answer;
- }catch(err){
-  waiting.textContent='माफ़ कीजिए, अभी जवाब नहीं मिल पाया। '+err.message;
- }
-};
-
-function lessonKey(){
- return 'nuv_progress_'+[
-  $('classSelect').value,
-  $('subjectSelect').value,
-  $('chapterSelect').value
- ].join('_');
-}
-function getSavedPoint(){
- try{return Math.max(1,Number(localStorage.getItem(lessonKey()))||1);}
- catch(e){return 1;}
-}
-function updateContinueButton(){
- const saved=getSavedPoint();
- $('continueLesson').textContent=saved>6?'पाठ पूरा हो गया':'आगे पढ़ें (पॉइंट '+saved+')';
- $('continueLesson').disabled=saved>6;
-}
-function noteSave(text){
- try{
-  const notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');
-  notes.push({text, date:new Date().toLocaleString()});
-  localStorage.setItem('nuv_notes',JSON.stringify(notes));
-  renderNotes();
- }catch(e){}
-}
-function renderNotes(){
- let notes=[];
- try{notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');}catch(e){}
- $('notesList').innerHTML='';
- notes.forEach((n,i)=>{
-  const item=document.createElement('div');
-  item.className='note';
-  const p=document.createElement('p');
-  p.textContent=n.text;
-  const del=document.createElement('button');
-  del.textContent='हटाएँ';
-  del.onclick=()=>{
-   notes.splice(i,1);
-   localStorage.setItem('nuv_notes',JSON.stringify(notes));
-   renderNotes();
-  };
-  item.append(p,del);
-  $('notesList').appendChild(item);
- });
-}
-$('downloadNotes').onclick=()=>{
- let notes=[];
- try{notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');}catch(e){}
- const content=notes.map(n=>n.text).join('\n\n----------------\n\n');
- const blob=new Blob([content||'अभी कोई नोट नहीं है।'],{type:'text/plain;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download='NUV-My-Notes.txt';a.click();
- URL.revokeObjectURL(url);
-};
-
-async function chapterIntro(){
- const chapter=$('chapterSelect').value;
- if(!chapter)return;
- $('caption').textContent='Alex अध्याय का परिचय दे रहा है…';
- const prompt=`You are Alex, a friendly teacher. Give a short and clear introduction to the chapter "${chapter}" for class ${$('classSelect').value}, subject ${$('subjectSelect').value}. Output ONLY in ${selectedLang()}. Do not use English unless the selected language is English. Explain what the student will learn in this chapter in 3-5 simple sentences.`;
- try{
-  const intro=await ai(prompt,'teacher');
-  $('board').textContent=intro;
-  $('caption').textContent='Alex • अध्याय का परिचय';
-  speak(intro);
- }catch(e){
-  $('caption').textContent='परिचय लोड नहीं हो पाया।';
- }
-}
-$('chapterSelect').addEventListener('change',chapterIntro);
-$('languageSelect').addEventListener('change',()=>{
- stopVoice();
- updateContinueButton();
-});
-
-function lessonPrompt(point){
- return `You are Alex, a patient and friendly teacher.
-Teach class ${$('classSelect').value}, subject ${$('subjectSelect').value}, chapter ${$('chapterSelect').value}.
-This is learning point ${point} out of 6.
-Explain ONLY this one point in simple ${selectedLang()}.
-The blackboard text and spoken explanation must both be in ${selectedLang()}.
-Do not use English unless English is selected.
-Use a short heading and a clear explanation with one example.
-Do not mention other learning points.
-Keep it suitable for a student.`;
-}
-async function startLesson(){
- if(!$('chapterSelect').value){
-  $('caption').textContent='पहले अध्याय चुनिए।';
-  return;
- }
- stopLesson=false;
- stopVoice();
- let point=getSavedPoint();
- if(point>6){
-  $('caption').textContent='यह अध्याय पूरा हो चुका है।';
-  return;
- }
- $('startLesson').disabled=true;
- $('continueLesson').disabled=true;
- $('stopBtn').disabled=false;
- try{
-  while(point<=6&&!stopLesson){
-   lessonPoint=point;
-   $('caption').textContent=`Alex पढ़ा रहा है • पॉइंट ${point}/6`;
-   $('progressText').textContent=`प्रगति: ${point-1}/6`;
-   const answer=await ai(lessonPrompt(point),'teacher');
-   if(stopLesson)break;
-   $('board').textContent=answer;
-   noteSave(answer);
-   speak(answer);
-   await new Promise(resolve=>{
-    const check=()=>{
-     if(stopLesson||!speechSynthesis.speaking&&!speechSynthesis.pending){
-      resolve();
-     }else setTimeout(check,300);
-    };
-    check();
-   });
-   if(stopLesson)break;
-   point++;
-   try{localStorage.setItem(lessonKey(),String(point));}catch(e){}
-   $('progressText').textContent=`प्रगति: ${point-1}/6`;
-  }
-  if(point>6){
-   $('caption').textContent='शाबाश! यह अध्याय पूरा हो गया।';
-   $('board').textContent='बहुत अच्छा! आपने यह अध्याय पूरा कर लिया है।';
-  }else{
-   $('caption').textContent='पाठ रोक दिया गया। आप बाद में आगे पढ़ सकते हैं।';
-  }
- }catch(e){
-  $('caption').textContent='कुछ समस्या आई: '+e.message;
- }finally{
-  $('startLesson').disabled=false;
-  $('continueLesson').disabled=false;
-  $('stopBtn').disabled=true;
-  updateContinueButton();
- }
-}
-$('startLesson').onclick=startLesson;
-$('continueLesson').onclick=startLesson;
-$('stopBtn').onclick=()=>{
- stopLesson=true;
- stopVoice();
-};
-$('speakBtn').onclick=()=>{
- const text=$('board').textContent.trim();
- if(text)speak(text);
-};
-
-renderNotes();
-updateContinueButton();
-
-/* Drawing canvas */
-let ctx=null, drawing=false, lastX=0,lastY=0;
-function setupCanvas(){
- const canvas=$('canvas');
- if(!canvas)return;
- const rect=canvas.getBoundingClientRect();
- if(rect.width===0)return;
- const ratio=window.devicePixelRatio||1;
- const old=canvas.toDataURL();
- canvas.width=rect.width*ratio;
- canvas.height=Math.max(300,rect.height)*ratio;
- ctx=canvas.getContext('2d');
- ctx.scale(ratio,ratio);
- ctx.lineWidth=3;
- ctx.lineCap='round';
- ctx.strokeStyle='#17243a';
- const img=new Image();
- img.onload=()=>ctx.drawImage(img,0,0,rect.width,Math.max(300,rect.height));
- if(old.length>100)img.src=old;
-}
-function position(e){
- const rect=$('canvas').getBoundingClientRect();
- return {x:e.clientX-rect.left,y:e.clientY-rect.top};
-}
-$('canvas').addEventListener('pointerdown',e=>{
- drawing=true;
- $('canvas').setPointerCapture(e.pointerId);
- const p=position(e);lastX=p.x;lastY=p.y;
-});
-$('canvas').addEventListener('pointermove',e=>{
- if(!drawing)return;
- const p=position(e);
- ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();
- lastX=p.x;lastY=p.y;
-});
-$('canvas').addEventListener('pointerup',()=>drawing=false);
-$('canvas').addEventListener('pointercancel',()=>drawing=false);
-$('clearBtn').onclick=()=>{
- if(ctx)ctx.clearRect(0,0,$('canvas').width,$('canvas').height);
-};
-$('saveBtn').onclick=()=>{
- const a=document.createElement('a');
- a.href=$('canvas').toDataURL('image/png');
- a.download='NUV-Drawing.png';
- a.click();
-};
-window.addEventListener('resize',()=>{
- if(currentPage==='drawing')setupCanvas();
-});
-</script>
+<!-- दूसरा हिस्सा यहाँ से शुरू होगा -->
 </body>
 </html>
-<!-- दूसरा हिस्सा यहाँ से शुरू होगा -->
