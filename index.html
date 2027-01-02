@@ -317,6 +317,464 @@ footer{
 
 <footer>Learn • Practice • Grow with NUV AI</footer>
 
-<!-- दूसरा हिस्सा यहाँ से शुरू होगा -->
+<!
+<script>
+const $ = id => document.getElementById(id);
+
+let currentPage = 'chat';
+let stopLesson = false;
+let currentPhoto = '';
+let drawing = false;
+let ctx = null;
+let lastX = 0, lastY = 0;
+
+const languages = {
+ Hindi:'hi-IN', English:'en-US', Bengali:'bn-IN',
+ Gujarati:'gu-IN', Marathi:'mr-IN', Tamil:'ta-IN',
+ Telugu:'te-IN', Punjabi:'pa-IN', Urdu:'ur-IN',
+ Kannada:'kn-IN', Malayalam:'ml-IN', Odia:'or-IN'
+};
+
+function showPage(page){
+ currentPage = page;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
+
+ const target = $(page);
+ if(target) target.classList.add('active');
+
+ document.querySelectorAll('.nav').forEach(b=>{
+  if(b.dataset.page===page) b.classList.add('active');
+ });
+
+ $('menu').classList.remove('open');
+ $('shade').classList.remove('show');
+
+ if(page==='drawing') setTimeout(setupCanvas,150);
+}
+
+$('menuBtn').onclick=()=>{
+ $('menu').classList.toggle('open');
+ $('shade').classList.toggle('show');
+};
+
+$('shade').onclick=()=>{
+ $('menu').classList.remove('open');
+ $('shade').classList.remove('show');
+};
+
+document.querySelectorAll('.nav').forEach(btn=>{
+ btn.onclick=()=>showPage(btn.dataset.page);
+});
+
+$('openNotes').onclick=()=>showPage('notes');
+
+function addMessage(who,text){
+ const div=document.createElement('div');
+ div.className='message '+(who==='user'?'user':'bot');
+ div.textContent=text;
+ $('messages').appendChild(div);
+ $('messages').scrollTop=$('messages').scrollHeight;
+ return div;
+}
+
+async function ai(prompt,mode='chat',image){
+ const response=await fetch('/api/ask',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+   prompt:prompt,
+   mode:mode,
+   image:image||undefined
+  })
+ });
+
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error||'Server error');
+ return data.answer||'जवाब नहीं मिला।';
+}
+
+/* CHAT */
+
+$('photoBtn').onclick=()=> $('photoInput').click();
+
+$('photoInput').onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  currentPhoto=reader.result;
+  $('photoPreview').src=reader.result;
+  $('photoPreview').style.display='block';
+ };
+ reader.readAsDataURL(file);
+};
+
+$('chatForm').onsubmit=async e=>{
+ e.preventDefault();
+
+ const question=$('chatInput').value.trim();
+ if(!question&&!currentPhoto)return;
+
+ addMessage('user',question||'इस फोटो के बारे में बताओ।');
+
+ const photo=currentPhoto;
+ currentPhoto='';
+ $('chatInput').value='';
+ $('photoInput').value='';
+ $('photoPreview').style.display='none';
+
+ const waiting=addMessage('bot','NUV AI सोच रहा है…');
+
+ try{
+  const answer=await ai(
+   question||'इस फोटो को देखकर समझाओ।',
+   'chat',
+   photo
+  );
+  waiting.textContent=answer;
+ }catch(error){
+  waiting.textContent='अभी जवाब नहीं मिल पाया। '+error.message;
+ }
+};
+
+/* ALEX TEACHER */
+
+function getLanguage(){
+ return $('languageSelect').value||'Hindi';
+}
+
+function speak(text){
+ if(!('speechSynthesis' in window))return;
+
+ speechSynthesis.cancel();
+
+ const voice=new SpeechSynthesisUtterance(text);
+ const code=languages[getLanguage()]||'hi-IN';
+ voice.lang=code;
+
+ const voices=speechSynthesis.getVoices();
+ const selected=voices.find(v=>v.lang.toLowerCase()===code.toLowerCase())
+ ||voices.find(v=>v.lang.toLowerCase().startsWith(code.slice(0,2)));
+
+ if(selected)voice.voice=selected;
+ speechSynthesis.speak(voice);
+}
+
+function stopVoice(){
+ if('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+function lessonKey(){
+ return 'nuv_progress_'+
+ $('classSelect').value+'_'+
+ $('subjectSelect').value+'_'+
+ $('chapterSelect').value;
+}
+
+function savedPoint(){
+ try{
+  return Math.max(1,Number(localStorage.getItem(lessonKey()))||1);
+ }catch(e){return 1;}
+}
+
+function updateProgress(){
+ const p=savedPoint();
+ $('continueLesson').textContent=p>6?'पाठ पूरा हुआ':'▶ आगे पढ़ें (पॉइंट '+p+')';
+ $('continueLesson').disabled=p>6;
+}
+
+function saveNote(text){
+ try{
+  const notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');
+  notes.push({text:text,date:new Date().toLocaleString()});
+  localStorage.setItem('nuv_notes',JSON.stringify(notes));
+  renderNotes();
+ }catch(e){}
+}
+
+function renderNotes(){
+ let notes=[];
+ try{
+  notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');
+ }catch(e){}
+
+ $('notesList').innerHTML='';
+
+ notes.forEach((note,index)=>{
+  const box=document.createElement('div');
+  box.className='note';
+
+  const p=document.createElement('p');
+  p.textContent=note.text;
+
+  const del=document.createElement('button');
+  del.textContent='हटाएँ';
+
+  del.onclick=()=>{
+   notes.splice(index,1);
+   localStorage.setItem('nuv_notes',JSON.stringify(notes));
+   renderNotes();
+  };
+
+  box.append(p,del);
+  $('notesList').appendChild(box);
+ });
+}
+
+$('downloadNotes').onclick=()=>{
+ let notes=[];
+ try{
+  notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');
+ }catch(e){}
+
+ const blob=new Blob(
+  [notes.map(n=>n.text).join('\n\n')],
+  {type:'text/plain;charset=utf-8'}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='NUV-Notes.txt';
+ a.click();
+ URL.revokeObjectURL(url);
+};
+
+$('chapterSelect').addEventListener('change',async()=>{
+ const chapter=$('chapterSelect').value.trim();
+ if(!chapter)return;
+
+ stopVoice();
+ $('caption').textContent='Alex अध्याय का परिचय दे रहा है…';
+
+ try{
+  const intro=await ai(
+   `तुम Alex नाम के शिक्षक हो। कक्षा ${$('classSelect').value}, विषय ${$('subjectSelect').value}, अध्याय ${chapter} का छोटा परिचय दो। केवल ${getLanguage()} भाषा में 3 से 5 वाक्य लिखो।`,
+   'teacher'
+  );
+
+  $('board').textContent=intro;
+  $('caption').textContent='Alex • अध्याय का परिचय';
+  speak(intro);
+ }catch(e){
+  $('caption').textContent='परिचय नहीं मिल पाया।';
+ }
+ updateProgress();
+});
+
+$('languageSelect').onchange=()=>{
+ stopVoice();
+ updateProgress();
+};
+
+function lessonPrompt(point){
+ return `तुम Alex हो, एक अच्छे शिक्षक।
+कक्षा: ${$('classSelect').value}
+विषय: ${$('subjectSelect').value}
+अध्याय: ${$('chapterSelect').value}
+पढ़ाई का पॉइंट: ${point}/6
+
+केवल ${getLanguage()} भाषा में पढ़ाओ।
+बोर्ड और बोलने का पूरा जवाब इसी भाषा में हो।
+सरल भाषा में शीर्षक, व्याख्या और उदाहरण दो।
+केवल इसी पॉइंट को समझाओ।`;
+}
+
+async function startLesson(){
+ if(!$('classSelect').value||
+ !$('subjectSelect').value||
+ !$('chapterSelect').value.trim()){
+  $('caption').textContent='पहले कक्षा, विषय और अध्याय चुनिए।';
+  return;
+ }
+
+ stopLesson=false;
+ stopVoice();
+
+ let point=savedPoint();
+
+ if(point>6){
+  $('caption').textContent='यह अध्याय पूरा हो चुका है।';
+  return;
+ }
+
+ $('startLesson').disabled=true;
+ $('continueLesson').disabled=true;
+ $('stopBtn').disabled=false;
+
+ try{
+  while(point<=6&&!stopLesson){
+   $('caption').textContent='Alex पढ़ा रहा है • पॉइंट '+point+'/6';
+
+   const answer=await ai(lessonPrompt(point),'teacher');
+   if(stopLesson)break;
+
+   $('board').textContent=answer;
+   saveNote(answer);
+   speak(answer);
+
+   await new Promise(resolve=>{
+    let finished=false;
+    const done=()=>{
+     if(finished)return;
+     finished=true;
+     resolve();
+    };
+
+    const timer=setInterval(()=>{
+     if(stopLesson||(!speechSynthesis.speaking&&!speechSynthesis.pending)){
+      clearInterval(timer);
+      done();
+     }
+    },300);
+   });
+
+   if(stopLesson)break;
+
+   point++;
+   try{
+    localStorage.setItem(lessonKey(),String(point));
+   }catch(e){}
+
+   $('progressText').textContent='प्रगति: '+(point-1)+'/6';
+  }
+
+  if(point>6){
+   $('caption').textContent='शाबाश! अध्याय पूरा हो गया।';
+   $('board').textContent='बहुत अच्छा! आपने अध्याय पूरा कर लिया।';
+  }else{
+   $('caption').textContent='पढ़ाई रोक दी गई। आगे पढ़ सकते हैं।';
+  }
+
+ }catch(error){
+  $('caption').textContent='समस्या: '+error.message;
+ }finally{
+  stopVoice();
+  $('startLesson').disabled=false;
+  $('stopBtn').disabled=true;
+  updateProgress();
+ }
+}
+
+$('startLesson').onclick=startLesson;
+$('continueLesson').onclick=startLesson;
+
+$('stopBtn').onclick=()=>{
+ stopLesson=true;
+ stopVoice();
+};
+
+$('speakBtn').onclick=()=>{
+ const text=$('board').textContent.trim();
+ if(text)speak(text);
+};
+
+$('alexForm').onsubmit=async e=>{
+ e.preventDefault();
+ const question=$('alexQuestion').value.trim();
+ if(!question)return;
+
+ $('alexQuestion').value='';
+ $('caption').textContent='Alex सोच रहा है…';
+
+ try{
+  const answer=await ai(
+   `तुम Alex शिक्षक हो। ${getLanguage()} भाषा में जवाब दो। सवाल: ${question}`,
+   'teacher'
+  );
+  $('board').textContent=answer;
+  $('caption').textContent='Alex का जवाब';
+  speak(answer);
+  saveNote('सवाल: '+question+'\nजवाब: '+answer);
+ }catch(error){
+  $('caption').textContent='जवाब नहीं मिला: '+error.message;
+ }
+};
+
+/* DRAWING STUDIO */
+
+function setupCanvas(){
+ const canvas=$('canvas');
+ const rect=canvas.getBoundingClientRect();
+ if(!rect.width)return;
+
+ const old=canvas.toDataURL();
+ const ratio=window.devicePixelRatio||1;
+
+ canvas.width=rect.width*ratio;
+ canvas.height=380*ratio;
+
+ ctx=canvas.getContext('2d');
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ ctx.lineWidth=3;
+ ctx.lineCap='round';
+ ctx.strokeStyle='#17243a';
+
+ const img=new Image();
+ img.onload=()=>{
+  ctx.drawImage(img,0,0,rect.width,380);
+ };
+ if(old.length>100)img.src=old;
+}
+
+function pointerPosition(e){
+ const rect=$('canvas').getBoundingClientRect();
+ return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+}
+
+$('canvas').addEventListener('pointerdown',e=>{
+ if(!ctx)setupCanvas();
+ drawing=true;
+ $('canvas').setPointerCapture(e.pointerId);
+ const p=pointerPosition(e);
+ lastX=p.x;
+ lastY=p.y;
+});
+
+$('canvas').addEventListener('pointermove',e=>{
+ if(!drawing||!ctx)return;
+
+ const p=pointerPosition(e);
+ ctx.beginPath();
+ ctx.moveTo(lastX,lastY);
+ ctx.lineTo(p.x,p.y);
+ ctx.stroke();
+
+ lastX=p.x;
+ lastY=p.y;
+});
+
+$('canvas').addEventListener('pointerup',()=>drawing=false);
+$('canvas').addEventListener('pointercancel',()=>drawing=false);
+
+$('clearBtn').onclick=()=>{
+ if(ctx){
+  ctx.clearRect(0,0,$('canvas').width,$('canvas').height);
+ }
+};
+
+$('saveBtn').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=$('canvas').toDataURL('image/png');
+ a.download='NUV-Drawing.png';
+ a.click();
+};
+
+window.addEventListener('resize',()=>{
+ if(currentPage==='drawing')setupCanvas();
+});
+
+/* START */
+
+renderNotes();
+updateProgress();
+$('stopBtn').disabled=true;
+
+</script>
 </body>
 </html>
+
+
+
