@@ -438,4 +438,212 @@ async function teach(question=''){
    const answer=await ai(lessonPrompt(point),'teacher');
    if(stopLesson)break;
 
+   const boardText = parseSection(answer,'BOARD','EXPLANATION');
+   const explanation = parseSection(answer,'EXPLANATION','SPEECH');
+   speechText = parseSection(answer,'SPEECH');
+
+   if(!boardText && !explanation && !speechText){
+     throw new Error('Alex का जवाब सही फॉर्मेट में नहीं आया।');
+   }
+
+   board.textContent = boardText || 'इस पॉइंट के नोट्स तैयार नहीं हुए।';
+   caption.textContent = explanation || speechText || 'Alex पढ़ा रहा है।';
+
+   saveNote({
+     className:cls.value,
+     subject:sub.value,
+     chapter:chap.value,
+     point,
+     board:boardText,
+     explanation:explanation || speechText,
+     date:new Date().toLocaleString('hi-IN')
+   });
+
+   await speakAndWait(speechText || explanation);
+
+   if(stopLesson) break;
+
+   point++;
+   const progress=getProgress();
+   progress[chapterKey()]=point;
+   saveProgress(progress);
+   updateProgressLabel();
+  }
+
+  if(!stopLesson && point>total){
+    caption.textContent='बहुत बढ़िया! आज का अध्याय पूरा हो गया।';
+    board.textContent+='\\n\\n🎉 पढ़ाई पूरी!';
+  }
+
+ }catch(error){
+   caption.textContent='पढ़ाई में समस्या: '+error.message;
+   console.error(error);
+ }
+}
+
+document.getElementById('startLesson').onclick=()=>teach();
+
+document.getElementById('speakBtn').onclick=()=>{
+ if(speechText) speakAndWait(speechText);
+ else caption.textContent='पहले Alex से पढ़ाई शुरू करें।';
+};
+
+document.getElementById('stopBtn').onclick=()=>{
+ stopLesson=true;
+ speechSynthesis.cancel();
+ caption.textContent='पढ़ाई रोक दी गई है।';
+};
+
+document.getElementById('alexForm').onsubmit=async e=>{
+ e.preventDefault();
+ const input=document.getElementById('alexQuestion');
+ const question=input.value.trim();
+ if(!question)return;
+
+ caption.textContent='Alex जवाब तैयार कर रहा है…';
+ try{
+  const answer=await ai(
+   `जवाब ${languageNames[lang.value]} भाषा में दें। कक्षा: ${cls.value}, विषय: ${sub.value}, अध्याय: ${chap.value}. सवाल: ${question}`,
+   'teacher'
+  );
+  board.textContent=answer;
+  caption.textContent=answer;
+  speechText=answer;
+  saveNote({
+   className:cls.value,
+   subject:sub.value,
+   chapter:chap.value,
+   point:'सवाल',
+   board:question,
+   explanation:answer,
+   date:new Date().toLocaleString('hi-IN')
+  });
+  input.value='';
+ }catch(error){
+  caption.textContent='जवाब नहीं मिला: '+error.message;
+ }
+};
+
+/* Chat */
+let selectedPhoto='';
+const photoInput=document.getElementById('photoInput');
+const photoPreview=document.getElementById('photoPreview');
+
+document.getElementById('photoBtn').onclick=()=>photoInput.click();
+
+photoInput.onchange=()=>{
+ const file=photoInput.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  selectedPhoto=reader.result;
+  photoPreview.src=selectedPhoto;
+  photoPreview.style.display='block';
+ };
+ reader.readAsDataURL(file);
+};
+
+document.getElementById('chatForm').onsubmit=async e=>{
+ e.preventDefault();
+ const input=document.getElementById('chatInput');
+ const question=input.value.trim();
+ if(!question&&!selectedPhoto)return;
+
+ const messages=document.getElementById('messages');
+ const userMsg=document.createElement('div');
+ userMsg.className='msg user';
+ userMsg.textContent=question||'फोटो भेजी गई है';
+ messages.append(userMsg);
+
+ const loading=document.createElement('div');
+ loading.className='msg bot';
+ loading.textContent='NUV AI सोच रहा है…';
+ messages.append(loading);
+
+ input.value='';
+ try{
+  const answer=await ai(question||'इस फोटो को देखकर समझाइए।','chat',selectedPhoto);
+  loading.textContent=answer;
+ }catch(error){
+  loading.textContent='समस्या: '+error.message;
+ }
+ selectedPhoto='';
+ photoInput.value='';
+ photoPreview.style.display='none';
+ messages.scrollTop=messages.scrollHeight;
+};
+
+/* Drawing Studio */
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+let drawing=false,lastX=0,lastY=0;
+
+function resizeCanvas(){
+ const old=document.createElement('canvas');
+ old.width=canvas.width||1;
+ old.height=canvas.height||1;
+ if(canvas.width&&canvas.height)old.getContext('2d').drawImage(canvas,0,0);
+
+ const rect=canvas.getBoundingClientRect();
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(rect.width*dpr);
+ canvas.height=Math.round(rect.height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.lineWidth=3;
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ ctx.strokeStyle='#17243a';
+
+ if(old.width>1)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,rect.height);
+}
+
+function getPos(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+canvas.addEventListener('pointerdown',e=>{
+ drawing=true;
+ const p=getPos(e);
+ lastX=p.x;lastY=p.y;
+ canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener('pointermove',e=>{
+ if(!drawing)return;
+ const p=getPos(e);
+ ctx.beginPath();
+ ctx.moveTo(lastX,lastY);
+ ctx.lineTo(p.x,p.y);
+ ctx.stroke();
+ lastX=p.x;lastY=p.y;
+});
+
+function endDraw(){drawing=false}
+canvas.addEventListener('pointerup',endDraw);
+canvas.addEventListener('pointercancel',endDraw);
+
+document.getElementById('clearBtn').onclick=()=>{
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+};
+
+document.getElementById('saveBtn').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=canvas.toDataURL('image/png');
+ a.download='NUV-Drawing.png';
+ a.click();
+};
+
+window.addEventListener('resize',()=>{
+ if(document.getElementById('drawing').classList.contains('active')){
+  resizeCanvas();
+ }
+});
+
+updateProgressLabel();
+renderNotes();
+</script>
+</body>
+</html>
+
   
