@@ -542,7 +542,50 @@ $('downloadNotes').onclick=()=>{
  a.click();
  URL.revokeObjectURL(url);
 };
+/* NCERT CHAPTER LOADER */
 
+async function loadChapters(){
+ const className=$('classSelect').value;
+ const subject=$('subjectSelect').value;
+ const select=$('chapterSelect');
+
+ if(!className||!subject){
+  select.innerHTML='<option value="">Select Class and Subject</option>';
+  return;
+ }
+
+ select.innerHTML='<option value="">Loading Chapters...</option>';
+
+ try{
+  const result=await ai(
+   `Give the complete NCERT textbook chapter list for ${className}, subject ${subject}. Return ONLY a JSON array of chapter names. Do not include explanations or invented chapters.`,
+   'teacher'
+  );
+
+  const clean=result.replace(/```json|```/ggi,'').trim();
+  const start=clean.indexOf('[');
+  const end=clean.lastIndexOf(']');
+
+  if(start===-1||end===-1)throw new Error('Invalid chapter list');
+
+  const chapters=JSON.parse(clean.slice(start,end+1));
+
+  select.innerHTML='<option value="">Select NCERT Chapter</option>';
+
+  chapters.forEach(chapter=>{
+   const option=document.createElement('option');
+   option.value=chapter;
+   option.textContent=chapter;
+   select.appendChild(option);
+  });
+
+ }catch(error){
+  select.innerHTML='<option value="">Could not load chapters. Try again.</option>';
+ }
+}
+
+$('classSelect').addEventListener('change',loadChapters);
+$('subjectSelect').addEventListener('change',loadChapters);
 $('chapterSelect').addEventListener('change',async()=>{
  const chapter=$('chapterSelect').value.trim();
  if(!chapter)return;
