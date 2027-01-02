@@ -562,7 +562,7 @@ async function loadChapters(){
    'teacher'
   );
 
-  const clean=result.replace(/```json|```/ggi,'').trim();
+  const clean=result.replace(/```json|```/gi,'').trim();
   const start=clean.indexOf('[');
   const end=clean.lastIndexOf(']');
 
