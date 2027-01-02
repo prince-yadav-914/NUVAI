@@ -5,72 +5,331 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NUV AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#eef2f8;color:#17243a}
-header{height:58px;background:#101b35;color:white;display:flex;align-items:center;padding:0 14px;gap:14px}
-#menuBtn{font-size:27px;background:none;border:0;color:white}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef2f8;
+ color:#17243a;
+}
+
+header{
+ height:58px;
+ background:#101b35;
+ color:white;
+ display:flex;
+ align-items:center;
+ padding:0 14px;
+ gap:14px;
+}
+
+#menuBtn{
+ font-size:27px;
+ background:none;
+ border:0;
+ color:white;
+ cursor:pointer;
+}
+
 .logo{font-size:21px;font-weight:bold}
-main{height:calc(100dvh - 58px);overflow:auto;padding:12px}
-#menu{display:none;position:fixed;z-index:10;top:58px;bottom:0;left:0;width:270px;max-width:82vw;background:#101b35;padding:18px 12px}
+
+main{
+ height:calc(100dvh - 58px);
+ overflow:auto;
+ padding:12px;
+}
+
+#menu{
+ display:none;
+ position:fixed;
+ z-index:10;
+ top:58px;
+ bottom:0;
+ left:0;
+ width:270px;
+ max-width:82vw;
+ background:#101b35;
+ padding:18px 12px;
+}
+
 #menu.open{display:block}
-#shade{display:none;position:fixed;inset:58px 0 0;background:#0008;z-index:9}
+
+#shade{
+ display:none;
+ position:fixed;
+ inset:58px 0 0;
+ background:#0008;
+ z-index:9;
+}
+
 #shade.show{display:block}
-.nav{display:block;width:100%;padding:15px;margin:6px 0;border:0;border-radius:12px;background:transparent;color:white;text-align:left;font-size:17px}
+
+.nav{
+ display:block;
+ width:100%;
+ padding:15px;
+ margin:6px 0;
+ border:0;
+ border-radius:12px;
+ background:transparent;
+ color:white;
+ text-align:left;
+ font-size:17px;
+ cursor:pointer;
+}
+
 .nav.active{background:#29436f}
-.page{display:none;max-width:1100px;margin:auto}
+
+.page{
+ display:none;
+ max-width:1100px;
+ margin:auto;
+}
+
 .page.active{display:block}
-h2{font-size:21px;margin:5px 0 14px}
-select,input{font-size:15px;padding:12px;border:1px solid #cbd5e1;border-radius:11px;background:white;min-width:0}
+
+h2{
+ font-size:21px;
+ margin:5px 0 14px;
+}
+
 button{cursor:pointer}
-.btn{background:#2563eb;color:white;border:0;border-radius:11px;padding:12px 17px;font-weight:bold;font-size:15px}
-.selects{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
-.selects select{width:100%}
-.classroom{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr);gap:12px}
-.teacherBox{background:linear-gradient(145deg,#dbeafe,#f8fafc);border-radius:17px;border:1px solid #cbd5e1;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px;position:relative;overflow:hidden}
-.teacherName{position:absolute;top:12px;left:14px;font-weight:bold;color:#17345e}
-#alex{width:min(90%,260px);height:270px;animation:float 3s ease-in-out infinite}
-#alex.talking .mouth{animation:talk .15s alternate infinite}
-@keyframes float{50%{transform:translateY(-5px)}}
-@keyframes talk{to{transform:scaleY(2.3)}}
-.caption{width:100%;background:#fffdf0;border:1px solid #e5d8a8;border-radius:10px;padding:9px;text-align:center;font-size:13px}
-.boardBox{background:#d8e0e8;border-radius:17px;padding:10px;border:1px solid #bdc8d5;min-height:330px;display:flex;flex-direction:column}
-.boardTitle{font-weight:bold;margin:3px 0 9px}
-#board{height:270px;min-height:270px;max-height:270px;background:#125039;border:10px solid #89572d;border-radius:5px;padding:16px;color:#fffbea;font-family:Georgia,serif;font-size:18px;line-height:1.55;white-space:pre-wrap;overflow:hidden;box-shadow:inset 0 0 22px #0008}
-.card{background:white;border:1px solid #d5deea;border-radius:15px;padding:14px;margin-top:12px}
-.ask{display:flex;gap:8px;margin-top:12px}
-.ask input{flex:1;width:50%}
-#messages{height:calc(100dvh - 210px);min-height:250px;overflow:auto;background:white;border:1px solid #d5deea;border-radius:15px;padding:12px}
-.msg{padding:11px 13px;margin:8px 0;border-radius:12px;max-width:88%;white-space:pre-wrap;line-height:1.5}
+
+.btn{
+ background:#2563eb;
+ color:white;
+ border:0;
+ border-radius:11px;
+ padding:12px 17px;
+ font-weight:bold;
+ font-size:15px;
+}
+
+.card{
+ background:white;
+ border:1px solid #d5deea;
+ border-radius:15px;
+ padding:14px;
+ margin-top:12px;
+}
+
+.small{
+ font-size:13px;
+ color:#526174;
+}
+
+.chatForm{
+ display:flex;
+ gap:8px;
+ margin-top:10px;
+}
+
+.chatForm input{
+ flex:1;
+ width:50%;
+}
+
+input,select{
+ font-size:15px;
+ padding:12px;
+ border:1px solid #cbd5e1;
+ border-radius:11px;
+ background:white;
+ min-width:0;
+}
+
+#messages{
+ height:calc(100dvh - 210px);
+ min-height:250px;
+ overflow:auto;
+ background:white;
+ border:1px solid #d5deea;
+ border-radius:15px;
+ padding:12px;
+}
+
+.msg{
+ padding:11px 13px;
+ margin:8px 0;
+ border-radius:12px;
+ max-width:88%;
+ white-space:pre-wrap;
+ line-height:1.5;
+}
+
 .bot{background:#eaf1ff}
-.user{background:#2563eb;color:white;margin-left:auto}
-.chatForm{display:flex;gap:8px;margin-top:10px}
-.chatForm input{flex:1;width:50%}
-canvas{width:100%;height:55dvh;min-height:250px;background:white;border:1px solid #cbd5e1;border-radius:12px;touch-action:none}
-.noteItem{padding:12px;background:#f1f5f9;border:1px solid #d5deea;border-radius:10px;margin:9px 0}
+
+.user{
+ background:#2563eb;
+ color:white;
+ margin-left:auto;
+}
+
+#photoPreview{
+ max-width:100px;
+ max-height:80px;
+ display:none;
+ border-radius:8px;
+}
+
+.selects{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ margin-bottom:12px;
+}
+
+.selects select{width:100%}
+
+.classroom{
+ display:grid;
+ grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr);
+ gap:12px;
+}
+
+.teacherBox{
+ background:linear-gradient(145deg,#dbeafe,#f8fafc);
+ border-radius:17px;
+ border:1px solid #cbd5e1;
+ min-height:330px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-end;
+ padding:12px;
+ position:relative;
+ overflow:hidden;
+}
+
+.teacherName{
+ position:absolute;
+ top:12px;
+ left:14px;
+ font-weight:bold;
+ color:#17345e;
+}
+
+#alex{
+ width:min(90%,260px);
+ height:270px;
+ animation:float 3s ease-in-out infinite;
+}
+
+#alex.talking .mouth{
+ animation:talk .15s alternate infinite;
+}
+
+@keyframes float{
+ 50%{transform:translateY(-5px)}
+}
+
+@keyframes talk{
+ to{transform:scaleY(2.3)}
+}
+
+.caption{
+ width:100%;
+ background:#fffdf0;
+ border:1px solid #e5d8a8;
+ border-radius:10px;
+ padding:9px;
+ text-align:center;
+ font-size:13px;
+}
+
+.boardBox{
+ background:#d8e0e8;
+ border-radius:17px;
+ padding:10px;
+ border:1px solid #bdc8d5;
+ min-height:330px;
+ display:flex;
+ flex-direction:column;
+}
+
+.boardTitle{
+ font-weight:bold;
+ margin:3px 0 9px;
+}
+
+#board{
+ height:270px;
+ min-height:270px;
+ max-height:270px;
+ background:#125039;
+ border:10px solid #89572d;
+ border-radius:5px;
+ padding:16px;
+ color:#fffbea;
+ font-family:Georgia,serif;
+ font-size:18px;
+ line-height:1.55;
+ white-space:pre-wrap;
+ overflow:hidden;
+}
+
+.ask{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+
+.ask input{flex:1;width:50%}
+
+canvas{
+ width:100%;
+ height:55dvh;
+ min-height:250px;
+ background:white;
+ border:1px solid #cbd5e1;
+ border-radius:12px;
+ touch-action:none;
+}
+
+.noteItem{
+ padding:12px;
+ background:#f1f5f9;
+ border:1px solid #d5deea;
+ border-radius:10px;
+ margin:9px 0;
+}
+
 .noteItem p{white-space:pre-wrap}
-.noteItem button{margin:4px 5px 0 0}
-.small{font-size:13px;color:#526174}
-#photoPreview{max-width:100px;max-height:80px;display:none;border-radius:8px}
+
 @media(max-width:650px){
  main{padding:9px}
  .classroom{grid-template-columns:1fr}
  .teacherBox{min-height:270px;max-height:290px}
  #alex{height:215px;width:190px}
  .boardBox{min-height:300px}
- #board{height:240px;min-height:240px;max-height:240px;font-size:16px;padding:12px}
+ #board{
+  height:240px;
+  min-height:240px;
+  max-height:240px;
+  font-size:16px;
+  padding:12px;
+ }
  .selects{gap:7px}
- .selects select{font-size:13px;padding:10px 6px}
+ .selects select{
+  font-size:13px;
+  padding:10px 6px;
+ }
 }
 </style>
 </head>
+
 <body>
+
 <header>
 <button id="menuBtn">☰</button>
 <div class="logo">NUV AI</div>
 </header>
 
 <div id="shade"></div>
+
 <nav id="menu">
 <button class="nav active" data-page="chat">💬 Chat</button>
 <button class="nav" data-page="drawing">🎨 Drawing Studio</button>
@@ -79,35 +338,70 @@ canvas{width:100%;height:55dvh;min-height:250px;background:white;border:1px soli
 </nav>
 
 <main>
+
+<!-- CHAT -->
 <section id="chat" class="page active">
 <h2>NUV AI Chat</h2>
-<div id="messages"><div class="msg bot">नमस्ते! अपना सवाल पूछिए।</div></div>
+
+<div id="messages">
+<div class="msg bot">नमस्ते! अपना सवाल पूछिए।</div>
+</div>
+
 <form class="chatForm" id="chatForm">
 <input id="chatInput" placeholder="अपना सवाल लिखें..." required>
+
 <input type="file" id="photoInput" accept="image/*" hidden>
+
 <button type="button" class="btn" id="photoBtn">📷</button>
 <button class="btn">भेजें</button>
 </form>
+
 <img id="photoPreview" alt="चुनी हुई फोटो">
 </section>
 
+<!-- ALEX -->
 <section id="alexPage" class="page">
 <h2>Alex Teacher – ऑनलाइन कक्षा</h2>
+
 <div class="selects">
 <select id="classSelect">
 <option value="">कक्षा चुनें</option>
-<option>Class 9</option><option>Class 10</option>
-<option>Class 11</option><option>Class 12</option>
+<option>Class 9</option>
+<option>Class 10</option>
+<option>Class 11</option>
+<option>Class 12</option>
 </select>
-<select id="subjectSelect"><option value="">विषय चुनें</option></select>
-<select id="chapterSelect"><option value="">अध्याय चुनें</option></select>
-<select id="languageSelect"></select>
+
+<select id="subjectSelect">
+<option value="">विषय चुनें</option>
+</select>
+
+<select id="chapterSelect">
+<option value="">अध्याय चुनें</option>
+</select>
+
+<select id="languageSelect">
+<option value="Hindi">हिंदी</option>
+<option value="English">English</option>
+<option value="Bengali">বাংলা</option>
+<option value="Gujarati">ગુજરાતી</option>
+<option value="Marathi">मराठी</option>
+<option value="Tamil">தமிழ்</option>
+<option value="Telugu">తెలుగు</option>
+<option value="Punjabi">ਪੰਜਾਬੀ</option>
+<option value="Urdu">اردو</option>
+<option value="Kannada">ಕನ್ನಡ</option>
+<option value="Malayalam">മലയാളം</option>
+<option value="Odia">ଓଡ଼ିଆ</option>
+</select>
 </div>
 
 <div class="classroom">
+
 <div class="teacherBox">
 <div class="teacherName">Alex • आपका शिक्षक</div>
-<svg id="alex" viewBox="0 0 260 330" aria-label="Alex cartoon teacher">
+
+<svg id="alex" viewBox="0 0 260 330">
 <ellipse cx="130" cy="315" rx="80" ry="10" fill="#64748b" opacity=".3"/>
 <path d="M65 180 Q130 150 195 180 L215 306 Q130 326 45 306Z" fill="#2563a6" stroke="#173c68" stroke-width="5"/>
 <path d="M88 182 L130 215 L172 182 L158 300 L102 300Z" fill="#edf4ff"/>
@@ -130,520 +424,62 @@ canvas{width:100%;height:55dvh;min-height:250px;background:white;border:1px soli
 <rect x="137" y="96" width="42" height="28" rx="12" fill="none" stroke="#26384d" stroke-width="4"/>
 <path d="M124 108 L137 108" stroke="#26384d" stroke-width="4"/>
 </svg>
-<div class="caption" id="caption">नमस्ते! मैं Alex हूँ। आज क्या पढ़ना है?</div>
+
+<div class="caption" id="caption">
+नमस्ते! मैं Alex हूँ। आज क्या पढ़ना है?
+</div>
 </div>
 
 <div class="boardBox">
 <div class="boardTitle">📖 Alex का ब्लैकबोर्ड</div>
-<div id="board">स्वागत है!
+<div id="board">
+स्वागत है!
 
 कक्षा, विषय और अध्याय चुनें।
-फिर पढ़ाई शुरू करें।</div>
+फिर पढ़ाई शुरू करें।
 </div>
+</div>
+
 </div>
 
 <div class="card">
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <button class="btn" id="startLesson">▶ पढ़ाई शुरू करें</button>
+<button class="btn" id="continueLesson">▶ आगे पढ़ें</button>
 <button class="btn" id="speakBtn">🔊 दोबारा सुनें</button>
 <button class="btn" id="stopBtn">⏹ रोकें</button>
 </div>
+
 <form class="ask" id="alexForm">
 <input id="alexQuestion" placeholder="Alex से सवाल पूछें..." required>
 <button class="btn">पूछें</button>
 </form>
-<p class="small" id="progressText">आपकी पढ़ाई की प्रगति अपने-आप सेव होगी।</p>
+
+<p class="small" id="progressText">
+आपकी पढ़ाई की प्रगति अपने-आप सेव होगी।
+</p>
 </div>
 </section>
 
+<!-- NOTES -->
 <section id="notesPage" class="page">
 <h2>📒 My Notes – मेरे नोट्स</h2>
-<p class="small">Alex द्वारा पढ़ाए गए पॉइंट और आपके सवाल यहाँ अपने-आप सेव होंगे।</p>
+<p class="small">Alex द्वारा पढ़ाए गए पॉइंट और आपके सवाल यहाँ सेव होंगे।</p>
 <div id="notesList"></div>
 <button class="btn" id="downloadNotes">⬇ नोट्स डाउनलोड करें</button>
 </section>
 
+<!-- DRAWING -->
 <section id="drawing" class="page">
 <h2>Drawing Studio</h2>
 <canvas id="canvas"></canvas>
+
 <div style="display:flex;gap:8px;margin-top:10px">
 <button class="btn" id="clearBtn">साफ करें</button>
 <button class="btn" id="saveBtn">PNG सेव करें</button>
 </div>
 </section>
+
 </main>
 
-<script>
-const menu=document.getElementById('menu'),shade=document.getElementById('shade');
-function closeMenu(){menu.classList.remove('open');shade.classList.remove('show')}
-document.getElementById('menuBtn').onclick=()=>{
- menu.classList.toggle('open');shade.classList.toggle('show')
-};
-shade.onclick=closeMenu;
-
-document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(b.dataset.page).classList.add('active');
- if(b.dataset.page==='drawing')setTimeout(resizeCanvas,100);
- if(b.dataset.page==='notesPage')renderNotes();
- closeMenu();
-});
-
-const languages=['Assamese','Bengali','Bodo','Dogri','Gujarati','Hindi','Kannada','Kashmiri','Konkani','Maithili','Malayalam','Manipuri','Marathi','Nepali','Odia','Punjabi','Sanskrit','Santali','Sindhi','Tamil','Telugu','Urdu'];
-const languageNames={
-Assamese:'असमिया',Bengali:'बंगाली',Bodo:'बोडो',Dogri:'डोगरी',
-Gujarati:'गुजराती',Hindi:'हिंदी',Kannada:'कन्नड़',Kashmiri:'कश्मीरी',
-Konkani:'कोंकणी',Maithili:'मैथिली',Malayalam:'मलयालम',Manipuri:'मणिपुरी',
-Marathi:'मराठी',Nepali:'नेपाली',Odia:'ओड़िया',Punjabi:'पंजाबी',
-Sanskrit:'संस्कृत',Santali:'संताली',Sindhi:'सिंधी',Tamil:'तमिल',
-Telugu:'तेलुगु',Urdu:'उर्दू'
-};
-const lang=document.getElementById('languageSelect');
-languages.forEach(v=>lang.add(new Option(languageNames[v],v)));
-lang.value='Hindi';
-
-const syllabus={
-'Class 9':{
-'Mathematics':['Number Systems','Polynomials','Coordinate Geometry','Linear Equations in Two Variables','Lines and Angles','Triangles','Quadrilaterals','Circles','Heron’s Formula','Surface Areas and Volumes','Statistics'],
-'Science':['Matter in Our Surroundings','Is Matter Around Us Pure','Atoms and Molecules','Structure of the Atom','The Fundamental Unit of Life','Tissues','Motion','Force and Laws of Motion','Gravitation','Work and Energy','Sound'],
-'English':['The Fun They Had','The Sound of Music','The Little Girl','A Truly Beautiful Mind'],
-'Social Science':['The French Revolution','Socialism in Europe','Nazism and the Rise of Hitler','India: Size and Location','Physical Features of India','Drainage','Climate']
-},
-'Class 10':{
-'Mathematics':['Real Numbers','Polynomials','Pair of Linear Equations','Quadratic Equations','Arithmetic Progressions','Triangles','Coordinate Geometry','Introduction to Trigonometry','Circles','Statistics','Probability'],
-'Science':['Chemical Reactions and Equations','Acids, Bases and Salts','Metals and Non-metals','Carbon and its Compounds','Life Processes','Control and Coordination','Heredity','Light','Electricity','Magnetic Effects of Electric Current','Our Environment'],
-'English':['A Letter to God','Nelson Mandela','Two Stories about Flying','From the Diary of Anne Frank'],
-'Social Science':['The Rise of Nationalism in Europe','Nationalism in India','Resources and Development','Forest and Wildlife Resources','Power Sharing','Federalism']
-},
-'Class 11':{
-'Physics':['Units and Measurements','Motion in a Straight Line','Motion in a Plane','Laws of Motion','Work, Energy and Power','Gravitation','Thermodynamics','Waves'],
-'Chemistry':['Some Basic Concepts of Chemistry','Structure of Atom','Chemical Bonding','Thermodynamics','Equilibrium','Redox Reactions','Organic Chemistry'],
-'Biology':['The Living World','Biological Classification','Plant Kingdom','Animal Kingdom','Morphology of Flowering Plants','Cell: The Unit of Life','Biomolecules','Cell Cycle and Cell Division','Photosynthesis in Higher Plants','Respiration in Plants'],
-'Mathematics':['Sets','Relations and Functions','Trigonometric Functions','Complex Numbers','Linear Inequalities','Permutations and Combinations','Binomial Theorem','Sequences and Series']
-},
-'Class 12':{
-'Physics':['Electric Charges and Fields','Electrostatic Potential and Capacitance','Current Electricity','Moving Charges and Magnetism','Electromagnetic Induction','Alternating Current','Ray Optics','Wave Optics','Atoms','Nuclei','Semiconductor Electronics'],
-'Chemistry':['Solutions','Electrochemistry','Chemical Kinetics','Coordination Compounds','Haloalkanes and Haloarenes','Alcohols, Phenols and Ethers','Aldehydes and Ketones','Amines','Biomolecules'],
-'Biology':['Sexual Reproduction in Flowering Plants','Human Reproduction','Reproductive Health','Principles of Inheritance and Variation','Molecular Basis of Inheritance','Evolution','Human Health and Disease','Microbes in Human Welfare','Biotechnology: Principles and Processes','Ecosystem','Biodiversity and Conservation'],
-'Mathematics':['Relations and Functions','Inverse Trigonometric Functions','Matrices','Determinants','Continuity and Differentiability','Integrals','Differential Equations','Vector Algebra','Three Dimensional Geometry','Probability']
-}
-};
-
-function fill(select,items,placeholder){
- select.innerHTML='';
- select.add(new Option(placeholder,''));
- items.forEach(x=>select.add(new Option(x,x)));
-}
-const cls=document.getElementById('classSelect');
-const sub=document.getElementById('subjectSelect');
-const chap=document.getElementById('chapterSelect');
-cls.onchange=()=>{
- fill(sub,Object.keys(syllabus[cls.value]||{}),'विषय चुनें');
- fill(chap,[],'अध्याय चुनें');
- updateProgressLabel();
-};
-sub.onchange=()=>{
- fill(chap,(syllabus[cls.value]||{})[sub.value]||[],'अध्याय चुनें');
- updateProgressLabel();
-};
-chap.onchange=updateProgressLabel;
-
-/* सेव की गई पढ़ाई और नोट्स */
-const PROGRESS_KEY='nuv_alex_progress_v2';
-const NOTES_KEY='nuv_alex_notes_v2';
-
-function getProgress(){
- try{return JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{}')}catch(e){return {}}
-}
-function saveProgress(data){
- localStorage.setItem(PROGRESS_KEY,JSON.stringify(data));
-}
-function chapterKey(){
- return [cls.value,sub.value,chap.value].join('|||');
-}
-function getNextPoint(){
- return Number(getProgress()[chapterKey()]||1);
-}
-function updateProgressLabel(){
- if(!cls.value||!sub.value||!chap.value){
-  document.getElementById('progressText').textContent='आपकी पढ़ाई की प्रगति अपने-आप सेव होगी।';
-  return;
- }
- const n=getNextPoint();
- document.getElementById('progressText').textContent=
- n>6?'यह पाठ पूरा हो चुका है।':'अगली बार पॉइंट '+n+' से पढ़ाई शुरू होगी।';
-}
-
-function getNotes(){
- try{return JSON.parse(localStorage.getItem(NOTES_KEY)||'[]')}catch(e){return []}
-}
-function saveNote(note){
- const notes=getNotes();
- notes.unshift(note);
- localStorage.setItem(NOTES_KEY,JSON.stringify(notes.slice(0,300)));
-}
-function renderNotes(){
- const list=document.getElementById('notesList');
- const notes=getNotes();
- list.innerHTML='';
- if(!notes.length){
-  list.textContent='अभी कोई नोट सेव नहीं है। Alex से पढ़ाई शुरू करें।';
-  return;
- }
- notes.forEach((n,i)=>{
-  const item=document.createElement('div');
-  item.className='noteItem';
-  const heading=document.createElement('strong');
-  heading.textContent=n.className+' • '+n.subject+' • '+n.chapter;
-  const point=document.createElement('p');
-  point.textContent='पॉइंट '+n.point+': '+n.board;
-  const explanation=document.createElement('p');
-  explanation.textContent=n.explanation;
-  const date=document.createElement('div');
-  date.className='small';
-  date.textContent=n.date;
-  const del=document.createElement('button');
-  del.className='btn';
-  del.textContent='हटाएँ';
-  del.onclick=()=>{
-   const updated=getNotes();
-   updated.splice(i,1);
-   localStorage.setItem(NOTES_KEY,JSON.stringify(updated));
-   renderNotes();
-  };
-  item.append(heading,point,explanation,date,del);
-  list.append(item);
- });
-}
-
-document.getElementById('downloadNotes').onclick=()=>{
- const notes=getNotes();
- if(!notes.length){alert('अभी कोई नोट सेव नहीं है।');return}
- const content=notes.map(n=>
- `${n.className} - ${n.subject} - ${n.chapter}\nपॉइंट ${n.point}\n${n.board}\n${n.explanation}\n${n.date}\n\n------------------\n`
- ).join('\n');
- const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download='NUV-My-Notes.txt';a.click();
- URL.revokeObjectURL(url);
-};
-
-async function ai(prompt,mode,imageData){
- const r=await fetch('/api/ask',{
-  method:'POST',
-  headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({prompt,mode,image:imageData||undefined})
- });
- const d=await r.json();
- if(!r.ok)throw new Error(d.error||'Server error');
- return d.answer;
-}
-
-/* Alex Teacher */
-const alex=document.getElementById('alex');
-const board=document.getElementById('board');
-const caption=document.getElementById('caption');
-let speechText='';
-let stopLesson=false;
-
-function lessonPrompt(pointNumber){
- const langName=languageNames[lang.value]||lang.value;
- return `You are Alex, a friendly and accurate school teacher.
-
-IMPORTANT LANGUAGE RULE:
-The selected teaching language is ${langName} (${lang.value}).
-Write EVERYTHING in ${langName}: board notes, explanation, headings, examples and spoken speech.
-Do not write English sentences when the selected language is Hindi.
-For Hindi, use natural Hindi in Devanagari script. Keep only necessary scientific symbols, formulas and standard technical terms.
-
-Class: ${cls.value}
-Subject: ${sub.value}
-Chapter: ${chap.value}
-This is point ${pointNumber} of 6.
-
-Teach according to the NCERT curriculum and standard concepts for this class. Do not invent textbook details.
-
-Teach ONLY ONE small new concept in this response. Do not repeat earlier concepts. Make it easy for a student to understand.
-Keep the blackboard content short, about 45 words maximum.
-The spoken explanation should explain this same point with a simple example.
-Do not teach the next point yet.
-
-Return exactly these section labels (these labels are only for the program; write their content in the selected language):
-
-BOARD:
-Short notes, heading, definition or formula.
-
-EXPLANATION:
-Simple explanation with an example.
-
-SPEECH:
-Natural spoken explanation in ${langName}.`;
-}
-
-function parseSection(answer,name,nextName){
- const pattern=name+':\\s*([\\s\\S]*?)'+(nextName?'(?='+nextName+':|$)':'$');
- const match=answer.match(new RegExp(pattern,'i'));
- return match?match[1].trim():'';
-}
-
-function speakAndWait(t){
- return new Promise(resolve=>{
-  if(!t||!('speechSynthesis' in window)){resolve();return}
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);
-  const codes={
-   Hindi:'hi-IN',Bengali:'bn-IN',Gujarati:'gu-IN',
-   Kannada:'kn-IN',Malayalam:'ml-IN',Marathi:'mr-IN',
-   Nepali:'ne-NP',Odia:'or-IN',Punjabi:'pa-IN',
-   Tamil:'ta-IN',Telugu:'te-IN',Urdu:'ur-IN'
-  };
-  u.lang=codes[lang.value]||'en-IN';
-  let finished=false;
-  function done(){
-   if(finished)return;
-   finished=true;
-   alex.classList.remove('talking');
-   resolve();
-  }
-  u.onstart=()=>alex.classList.add('talking');
-  u.onend=done;
-  u.onerror=done;
-  speechSynthesis.speak(u);
- });
-}
-
-async function teach(question=''){
- if(!cls.value||!sub.value||!chap.value){
-  caption.textContent='पहले कक्षा, विषय और अध्याय चुनें।';
-  return;
- }
- stopLesson=false;
- speechSynthesis.cancel();
-
- let point=getNextPoint();
- if(point>6){
-  caption.textContent='यह अध्याय के 6 पढ़ाई पॉइंट पूरे हो चुके हैं।';
-  updateProgressLabel();
-  return;
- }
-
- board.textContent='अगला पॉइंट तैयार हो रहा है…';
- const total=6;
- try{
-  while(point<=total&&!stopLesson){
-   caption.textContent=`Alex पढ़ा रहा है • पॉइंट ${point}/${total}`;
-   const answer=await ai(lessonPrompt(point),'teacher');
-   if(stopLesson)break;
-
-   const boardText = parseSection(answer,'BOARD','EXPLANATION');
-   const explanation = parseSection(answer,'EXPLANATION','SPEECH');
-   speechText = parseSection(answer,'SPEECH');
-
-   if(!boardText && !explanation && !speechText){
-     throw new Error('Alex का जवाब सही फॉर्मेट में नहीं आया।');
-   }
-
-   board.textContent = boardText || 'इस पॉइंट के नोट्स तैयार नहीं हुए।';
-   caption.textContent = explanation || speechText || 'Alex पढ़ा रहा है।';
-
-   saveNote({
-     className:cls.value,
-     subject:sub.value,
-     chapter:chap.value,
-     point,
-     board:boardText,
-     explanation:explanation || speechText,
-     date:new Date().toLocaleString('hi-IN')
-   });
-
-   await speakAndWait(speechText || explanation);
-
-   if(stopLesson) break;
-
-   point++;
-   const progress=getProgress();
-   progress[chapterKey()]=point;
-   saveProgress(progress);
-   updateProgressLabel();
-  }
-
-  if(!stopLesson && point>total){
-    caption.textContent='बहुत बढ़िया! आज का अध्याय पूरा हो गया।';
-    board.textContent+='\\n\\n🎉 पढ़ाई पूरी!';
-  }
-
- }catch(error){
-   caption.textContent='पढ़ाई में समस्या: '+error.message;
-   console.error(error);
- }
-}
-
-document.getElementById('startLesson').onclick=()=>teach();
-
-document.getElementById('speakBtn').onclick=()=>{
- if(speechText) speakAndWait(speechText);
- else caption.textContent='पहले Alex से पढ़ाई शुरू करें।';
-};
-
-document.getElementById('stopBtn').onclick=()=>{
- stopLesson=true;
- speechSynthesis.cancel();
- caption.textContent='पढ़ाई रोक दी गई है।';
-};
-
-document.getElementById('alexForm').onsubmit=async e=>{
- e.preventDefault();
- const input=document.getElementById('alexQuestion');
- const question=input.value.trim();
- if(!question)return;
-
- caption.textContent='Alex जवाब तैयार कर रहा है…';
- try{
-  const answer=await ai(
-   `जवाब ${languageNames[lang.value]} भाषा में दें। कक्षा: ${cls.value}, विषय: ${sub.value}, अध्याय: ${chap.value}. सवाल: ${question}`,
-   'teacher'
-  );
-  board.textContent=answer;
-  caption.textContent=answer;
-  speechText=answer;
-  saveNote({
-   className:cls.value,
-   subject:sub.value,
-   chapter:chap.value,
-   point:'सवाल',
-   board:question,
-   explanation:answer,
-   date:new Date().toLocaleString('hi-IN')
-  });
-  input.value='';
- }catch(error){
-  caption.textContent='जवाब नहीं मिला: '+error.message;
- }
-};
-
-/* Chat */
-let selectedPhoto='';
-const photoInput=document.getElementById('photoInput');
-const photoPreview=document.getElementById('photoPreview');
-
-document.getElementById('photoBtn').onclick=()=>photoInput.click();
-
-photoInput.onchange=()=>{
- const file=photoInput.files[0];
- if(!file)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  selectedPhoto=reader.result;
-  photoPreview.src=selectedPhoto;
-  photoPreview.style.display='block';
- };
- reader.readAsDataURL(file);
-};
-
-document.getElementById('chatForm').onsubmit=async e=>{
- e.preventDefault();
- const input=document.getElementById('chatInput');
- const question=input.value.trim();
- if(!question&&!selectedPhoto)return;
-
- const messages=document.getElementById('messages');
- const userMsg=document.createElement('div');
- userMsg.className='msg user';
- userMsg.textContent=question||'फोटो भेजी गई है';
- messages.append(userMsg);
-
- const loading=document.createElement('div');
- loading.className='msg bot';
- loading.textContent='NUV AI सोच रहा है…';
- messages.append(loading);
-
- input.value='';
- try{
-  const answer=await ai(question||'इस फोटो को देखकर समझाइए।','chat',selectedPhoto);
-  loading.textContent=answer;
- }catch(error){
-  loading.textContent='समस्या: '+error.message;
- }
- selectedPhoto='';
- photoInput.value='';
- photoPreview.style.display='none';
- messages.scrollTop=messages.scrollHeight;
-};
-
-/* Drawing Studio */
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-let drawing=false,lastX=0,lastY=0;
-
-function resizeCanvas(){
- const old=document.createElement('canvas');
- old.width=canvas.width||1;
- old.height=canvas.height||1;
- if(canvas.width&&canvas.height)old.getContext('2d').drawImage(canvas,0,0);
-
- const rect=canvas.getBoundingClientRect();
- const dpr=window.devicePixelRatio||1;
- canvas.width=Math.round(rect.width*dpr);
- canvas.height=Math.round(rect.height*dpr);
- ctx.setTransform(dpr,0,0,dpr,0,0);
- ctx.lineWidth=3;
- ctx.lineCap='round';
- ctx.lineJoin='round';
- ctx.strokeStyle='#17243a';
-
- if(old.width>1)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,rect.height);
-}
-
-function getPos(e){
- const r=canvas.getBoundingClientRect();
- return {x:e.clientX-r.left,y:e.clientY-r.top};
-}
-
-canvas.addEventListener('pointerdown',e=>{
- drawing=true;
- const p=getPos(e);
- lastX=p.x;lastY=p.y;
- canvas.setPointerCapture(e.pointerId);
-});
-
-canvas.addEventListener('pointermove',e=>{
- if(!drawing)return;
- const p=getPos(e);
- ctx.beginPath();
- ctx.moveTo(lastX,lastY);
- ctx.lineTo(p.x,p.y);
- ctx.stroke();
- lastX=p.x;lastY=p.y;
-});
-
-function endDraw(){drawing=false}
-canvas.addEventListener('pointerup',endDraw);
-canvas.addEventListener('pointercancel',endDraw);
-
-document.getElementById('clearBtn').onclick=()=>{
- ctx.clearRect(0,0,canvas.width,canvas.height);
-};
-
-document.getElementById('saveBtn').onclick=()=>{
- const a=document.createElement('a');
- a.href=canvas.toDataURL('image/png');
- a.download='NUV-Drawing.png';
- a.click();
-};
-
-window.addEventListener('resize',()=>{
- if(document.getElementById('drawing').classList.contains('active')){
-  resizeCanvas();
- }
-});
-
-updateProgressLabel();
-renderNotes();
-</script>
-</body>
-</html>
-
-  
+<!-- दूसरा हिस्सा यहाँ से शुरू होगा -->
