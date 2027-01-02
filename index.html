@@ -36,14 +36,21 @@ button{cursor:pointer}
 .caption{width:100%;background:#fffdf0;border:1px solid #e5d8a8;border-radius:10px;padding:9px;text-align:center;font-size:13px}
 .boardBox{background:#d8e0e8;border-radius:17px;padding:10px;border:1px solid #bdc8d5;min-height:330px;display:flex;flex-direction:column}
 .boardTitle{font-weight:bold;margin:3px 0 9px}
-#board{flex:1;min-height:270px;background:#125039;border:10px solid #89572d;border-radius:5px;padding:20px;color:#fffbea;font-family:Georgia,serif;font-size:18px;line-height:1.65;white-space:pre-wrap;overflow:auto;box-shadow:inset 0 0 22px #0008}
+#board{
+ height:270px;min-height:270px;max-height:270px;
+ background:#125039;border:10px solid #89572d;border-radius:5px;
+ padding:16px;color:#fffbea;font-family:Georgia,serif;
+ font-size:18px;line-height:1.55;white-space:pre-wrap;
+ overflow:hidden;box-shadow:inset 0 0 22px #0008
+}
 .card{background:white;border:1px solid #d5deea;border-radius:15px;padding:14px;margin-top:12px}
 .card h3{margin:0 0 8px;color:#214f99}
 .ask{display:flex;gap:8px;margin-top:10px}
 .ask input{flex:1;width:50%}
 #messages{height:calc(100dvh - 170px);min-height:280px;overflow:auto;background:white;border:1px solid #d5deea;border-radius:15px;padding:12px}
 .msg{padding:11px 13px;margin:8px 0;border-radius:12px;max-width:88%;white-space:pre-wrap;line-height:1.5}
-.bot{background:#eaf1ff}.user{background:#2563eb;color:white;margin-left:auto}
+.bot{background:#eaf1ff}
+.user{background:#2563eb;color:white;margin-left:auto}
 .chatForm{display:flex;gap:8px;margin-top:10px}
 .chatForm input{flex:1;width:50%}
 canvas{width:100%;height:55dvh;min-height:250px;background:white;border:1px solid #cbd5e1;border-radius:12px;touch-action:none}
@@ -53,7 +60,7 @@ canvas{width:100%;height:55dvh;min-height:250px;background:white;border:1px soli
  .teacherBox{min-height:270px;max-height:290px}
  #alex{height:215px;width:190px}
  .boardBox{min-height:300px}
- #board{min-height:240px}
+ #board{height:240px;min-height:240px;max-height:240px;font-size:16px;padding:12px}
  .selects{gap:7px}
  .selects select{font-size:13px;padding:10px 6px}
 }
@@ -77,10 +84,8 @@ canvas{width:100%;height:55dvh;min-height:250px;background:white;border:1px soli
 <h2>NUV AI Chat</h2>
 <div id="messages"><div class="msg bot">नमस्ते! अपना सवाल पूछिए।</div></div>
 <form class="chatForm" id="chatForm">
-<input id="chatInput" placeholder="अपना सवाल लिखें...">
-<button type="button" class="btn" id="photoBtn">📎 फोटो</button>
-<input type="file" id="photoInput" accept="image/*" hidden>
-<button type="submit" class="btn">Send</button>
+<input id="chatInput" placeholder="अपना सवाल लिखें..." required>
+<button class="btn">Send</button>
 </form>
 </section>
 
@@ -163,7 +168,9 @@ Class, Subject और Chapter चुनें।
 <script>
 const menu=document.getElementById('menu'),shade=document.getElementById('shade');
 function closeMenu(){menu.classList.remove('open');shade.classList.remove('show')}
-document.getElementById('menuBtn').onclick=()=>{menu.classList.toggle('open');shade.classList.toggle('show')};
+document.getElementById('menuBtn').onclick=()=>{
+ menu.classList.toggle('open');shade.classList.toggle('show')
+};
 shade.onclick=closeMenu;
 
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
@@ -171,15 +178,14 @@ document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
  b.classList.add('active');
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(b.dataset.page).classList.add('active');
- if(b.dataset.page==='drawing'){
-    setTimeout(resizeCanvas,100);
- }
+ if(b.dataset.page==='drawing')setTimeout(resizeCanvas,100);
  closeMenu();
 });
 
 const languages=['Assamese','Bengali','Bodo','Dogri','Gujarati','Hindi','Kannada','Kashmiri','Konkani','Maithili','Malayalam','Manipuri','Marathi','Nepali','Odia','Punjabi','Sanskrit','Santali','Sindhi','Tamil','Telugu','Urdu'];
 const lang=document.getElementById('languageSelect');
-languages.forEach(v=>{let o=new Option(v,v);lang.add(o)});lang.value='Hindi';
+languages.forEach(v=>lang.add(new Option(v,v)));
+lang.value='Hindi';
 
 const syllabus={
 'Class 9':{
@@ -208,132 +214,269 @@ const syllabus={
 }
 };
 
-function fill(select,items,placeholder){select.innerHTML='';select.add(new Option(placeholder,''));items.forEach(x=>select.add(new Option(x,x)))}
-const cls=document.getElementById('classSelect'),sub=document.getElementById('subjectSelect'),chap=document.getElementById('chapterSelect');
-cls.onchange=()=>{fill(sub,Object.keys(syllabus[cls.value]||{}),'Choose Subject');fill(chap,[],'Choose Chapter')};
+function fill(select,items,placeholder){
+ select.innerHTML='';
+ select.add(new Option(placeholder,''));
+ items.forEach(x=>select.add(new Option(x,x)));
+}
+const cls=document.getElementById('classSelect');
+const sub=document.getElementById('subjectSelect');
+const chap=document.getElementById('chapterSelect');
+
+cls.onchange=()=>{
+ fill(sub,Object.keys(syllabus[cls.value]||{}),'Choose Subject');
+ fill(chap,[],'Choose Chapter');
+};
 sub.onchange=()=>fill(chap,(syllabus[cls.value]||{})[sub.value]||[],'Choose Chapter');
 
 async function ai(prompt,mode){
- const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,mode})});
- const d=await r.json();if(!r.ok)throw new Error(d.error||'Server error');return d.answer;
+ const r=await fetch('/api/ask',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({prompt,mode})
+ });
+ const d=await r.json();
+ if(!r.ok)throw new Error(d.error||'Server error');
+ return d.answer;
 }
 
-const alex=document.getElementById('alex'),board=document.getElementById('board');
-const caption=document.getElementById('caption'),explanation=document.getElementById('explanation');
+/* Alex Teacher */
+const alex=document.getElementById('alex');
+const board=document.getElementById('board');
+const caption=document.getElementById('caption');
+const explanation=document.getElementById('explanation');
+
 let speechText='';
-function lessonPrompt(question){
- return `You are Alex, an accurate and friendly school teacher. Teach in ${lang.value}. Class: ${cls.value}. Subject: ${sub.value}. Chapter: ${chap.value}. Student question: ${question||'Teach this chapter from basics step by step.'}.
-Return exactly:
+let stopLesson=false;
+let coveredPoints=[];
+
+function lessonPrompt(question,pointNumber,totalPoints){
+ return `You are Alex, a friendly and accurate school teacher.
+
+Teach in ${lang.value}.
+Class: ${cls.value}
+Subject: ${sub.value}
+Chapter: ${chap.value}
+
+Follow the NCERT curriculum and the standard concepts for this class and subject. Do not invent facts, formulas or textbook details.
+
+This is point ${pointNumber} of ${totalPoints}.
+Already covered points: ${coveredPoints.join(' | ')||'None'}.
+Student question: ${question||'No extra question. Teach the chapter step by step.'}
+
+IMPORTANT:
+1. Teach ONLY ONE new small concept in this response.
+2. Do not repeat the already covered points.
+3. Explain it in simple age-appropriate language.
+4. Use one easy example if useful.
+5. Keep BOARD short enough for a small blackboard (maximum about 45 words).
+6. The spoken explanation should explain this same point only.
+7. Do not move to the next concept.
+
+Return exactly this format:
+
 BOARD:
-Short blackboard notes, headings, definitions, formulas and simple text diagrams.
+Short heading, key notes, definition or formula.
+
 EXPLANATION:
-Explain step by step in age-appropriate simple language with examples.
+A clear explanation of this one point with a simple example.
+
 SPEECH:
-A natural spoken explanation in the selected language.`;
+Natural spoken explanation of this same point in ${lang.value}.`;
 }
+
+function parseSection(answer,name,nextName){
+ const start=answer.match(new RegExp(name+':\\\\s*([\\\\s\\\\S]*?)'+(nextName?'(?='+nextName+':|$)':'$'),'i'));
+ return start?start[1].trim():'';
+}
+
+function speakAndWait(t){
+ return new Promise(resolve=>{
+  if(!t||!('speechSynthesis' in window)){resolve();return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  const codes={
+   'Hindi':'hi-IN','Bengali':'bn-IN','Gujarati':'gu-IN',
+   'Kannada':'kn-IN','Malayalam':'ml-IN','Marathi':'mr-IN',
+   'Nepali':'ne-NP','Odia':'or-IN','Punjabi':'pa-IN',
+   'Tamil':'ta-IN','Telugu':'te-IN','Urdu':'ur-IN'
+  };
+  u.lang=codes[lang.value]||'en-IN';
+  let finished=false;
+  function done(){
+   if(finished)return;
+   finished=true;
+   alex.classList.remove('talking');
+   resolve();
+  }
+  u.onstart=()=>alex.classList.add('talking');
+  u.onend=done;
+  u.onerror=done;
+  speechSynthesis.speak(u);
+ });
+}
+
 async function teach(question=''){
- if(!cls.value||!sub.value||!chap.value){caption.textContent='पहले Class, Subject और Chapter चुनें।';return}
- board.textContent='Alex lesson तैयार कर रहा है…';explanation.textContent='Please wait…';caption.textContent='Alex पढ़ा रहा है…';
- try{
-  const answer=await ai(lessonPrompt(question),'teacher');
-  const b=answer.match(/BOARD:\s*([\s\S]*?)(?=EXPLANATION:|$)/i);
-  const e=answer.match(/EXPLANATION:\s*([\s\S]*?)(?=SPEECH:|$)/i);
-  const s=answer.match(/SPEECH:\s*([\s\S]*)/i);
-  board.textContent=b?b[1].trim():answer;
-  explanation.textContent=e?e[1].trim():answer;
-  speechText=s?s[1].trim():(e?e[1].trim():answer);
-  caption.textContent=cls.value+' • '+sub.value+' • '+chap.value;
-  speak(speechText);
- }catch(err){board.textContent='AI server से connection नहीं हुआ।';explanation.textContent=err.message;caption.textContent='Server setup जाँचें।'}
-}
-function speak(t){
- if(!t||!('speechSynthesis'in window))return;
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(t);
- const codes={'Hindi':'hi-IN','Bengali':'bn-IN','Gujarati':'gu-IN','Kannada':'kn-IN','Malayalam':'ml-IN','Marathi':'mr-IN','Nepali':'ne-NP','Odia':'or-IN','Punjabi':'pa-IN','Tamil':'ta-IN','Telugu':'te-IN','Urdu':'ur-IN'};
- u.lang=codes[lang.value]||'en-IN';
- u.onstart=()=>alex.classList.add('talking');
- u.onend=()=>alex.classList.remove('talking');
- speechSynthesis.speak(u);
-}
-document.getElementById('startLesson').onclick=()=>teach();
-document.getElementById('speakBtn').onclick=()=>speak(speechText);
-document.getElementById('stopBtn').onclick=()=>{speechSynthesis.cancel();alex.classList.remove('talking')};
-document.getElementById('alexForm').onsubmit=e=>{e.preventDefault();let q=document.getElementById('alexQuestion').value.trim();if(q){teach(q);e.target.reset()}};
-
-const messages=document.getElementById('messages');
-const photoBtn=document.getElementById('photoBtn');
-const photoInput=document.getElementById('photoInput');
-let selectedPhoto=null;
-
-photoBtn.onclick=()=>photoInput.click();
-
-photoInput.onchange=()=>{
- const file=photoInput.files[0];
- if(!file)return;
-
- if(file.size>8*1024*1024){
-   alert('फोटो 8MB से छोटी चुनें।');
-   photoInput.value='';
-   return;
+ if(!cls.value||!sub.value||!chap.value){
+  caption.textContent='पहले Class, Subject और Chapter चुनें।';
+  return;
  }
 
- const reader=new FileReader();
- reader.onload=()=>{
-   selectedPhoto=reader.result;
-   photoBtn.textContent='✅ फोटो चुनी गई';
- };
- reader.readAsDataURL(file);
+ stopLesson=false;
+ speechSynthesis.cancel();
+ coveredPoints=[];
+ board.textContent='आज का पाठ शुरू हो रहा है…';
+ explanation.textContent='Alex एक-एक पॉइंट आसान भाषा में समझाएगा।';
+
+ const totalPoints=question?1:6;
+
+ try{
+  for(let i=1;i<=totalPoints;i++){
+   if(stopLesson)break;
+
+   caption.textContent=`Alex पढ़ा रहा है • Point ${i}/${totalPoints}`;
+   explanation.textContent='अगला पॉइंट तैयार हो रहा है…';
+
+   const answer=await ai(lessonPrompt(question,i,totalPoints),'teacher');
+   if(stopLesson)break;
+
+   const b=parseSection(answer,'BOARD','EXPLANATION');
+   const e=parseSection(answer,'EXPLANATION','SPEECH');
+   const s=answer.match(/SPEECH:\s*([\s\S]*)/i);
+
+   const boardPoint=b||answer;
+   const explainPoint=e||answer;
+   speechText=s?s[1].trim():explainPoint;
+
+   /* बोर्ड भरने पर अपने आप साफ होगा */
+   if((board.textContent.length+boardPoint.length)>310){
+    board.textContent='';
+   }
+
+   board.textContent+=(board.textContent?'\n\n':'')+boardPoint;
+   explanation.textContent=explainPoint;
+   coveredPoints.push(boardPoint.slice(0,100));
+
+   caption.textContent=`${cls.value} • ${sub.value} • ${chap.value} • Point ${i}/${totalPoints}`;
+
+   /* बोर्ड पर लिखने के बाद उसी पॉइंट को बोलकर समझाएगा */
+   await speakAndWait(speechText);
+
+   if(stopLesson)break;
+  }
+
+  if(stopLesson){
+   caption.textContent='पढ़ाई रोक दी गई।';
+  }else{
+   caption.textContent='आज का पाठ पूरा हुआ! फिर से पढ़ने के लिए Start Lesson दबाएँ।';
+  }
+ }catch(err){
+  board.textContent='AI server से connection नहीं हुआ।';
+  explanation.textContent=err.message;
+  caption.textContent='Server setup जाँचें।';
+ }
+}
+
+function speak(t){
+ if(!t)return;
+ speakAndWait(t);
+}
+
+document.getElementById('startLesson').onclick=()=>teach();
+
+document.getElementById('speakBtn').onclick=()=>{
+ if(speechText)speak(speechText);
 };
 
+document.getElementById('stopBtn').onclick=()=>{
+ stopLesson=true;
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ alex.classList.remove('talking');
+ caption.textContent='पढ़ाई रोक दी गई।';
+};
+
+document.getElementById('alexForm').onsubmit=e=>{
+ e.preventDefault();
+ const q=document.getElementById('alexQuestion').value.trim();
+ if(q){
+  teach(q);
+  e.target.reset();
+ }
+};
+
+/* Chat */
+const messages=document.getElementById('messages');
 document.getElementById('chatForm').onsubmit=async e=>{
  e.preventDefault();
-
  const input=document.getElementById('chatInput');
  const q=input.value.trim();
-
- if(!q&&!selectedPhoto)return;
-
- const prompt=q||(selectedPhoto?'इस फोटो में क्या है?':'');
- addMessage(prompt,'user');
-
- let wait=addMessage('सोच रहा हूँ…','bot');
-
- try{
-   const r=await fetch('/api/ask',{
-     method:'POST',
-     headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({
-       prompt:prompt,
-       mode:'chat',
-       image:selectedPhoto
-     })
-   });
-
-   const d=await r.json();
-   if(!r.ok)throw new Error(d.error||'Server error');
-   wait.textContent=d.answer;
-
- }catch(err){
-   wait.textContent='Error: '+err.message;
- }
-
+ if(!q)return;
  input.value='';
- selectedPhoto=null;
- photoInput.value='';
- photoBtn.textContent='📎 फोटो';
+ addMessage(q,'user');
+ let wait=addMessage('सोच रहा हूँ…','bot');
+ try{
+  wait.textContent=await ai(q,'chat');
+ }catch(err){
+  wait.textContent='AI server से connection नहीं हुआ: '+err.message;
+ }
 };
-function addMessage(t,c){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;messages.append(d);messages.scrollTop=messages.scrollHeight;return d}
 
-const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
-function resizeCanvas(){let r=canvas.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle='#17243a'}
-setTimeout(resizeCanvas,100);window.addEventListener('resize',resizeCanvas);
+function addMessage(t,c){
+ const d=document.createElement('div');
+ d.className='msg '+c;
+ d.textContent=t;
+ messages.append(d);
+ messages.scrollTop=messages.scrollHeight;
+ return d;
+}
+
+/* Drawing Studio */
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+
+function resizeCanvas(){
+ const r=canvas.getBoundingClientRect();
+ canvas.width=r.width*devicePixelRatio;
+ canvas.height=r.height*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ ctx.lineWidth=3;
+ ctx.lineCap='round';
+ ctx.strokeStyle='#17243a';
+}
+
+setTimeout(resizeCanvas,100);
+window.addEventListener('resize',resizeCanvas);
+
 let drawing=false;
-canvas.onpointerdown=e=>{drawing=true;let r=canvas.getBoundingClientRect();ctx.beginPath();ctx.moveTo(e.clientX-r.left,e.clientY-r.top);canvas.setPointerCapture(e.pointerId)};
-canvas.onpointermove=e=>{if(!drawing)return;let r=canvas.getBoundingClientRect();ctx.lineTo(e.clientX-r.left,e.clientY-r.top);ctx.stroke()};
-canvas.onpointerup=()=>drawing=false;canvas.onpointercancel=()=>drawing=false;
-document.getElementById('clearBtn').onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
-document.getElementById('saveBtn').onclick=()=>{let a=document.createElement('a');a.download='NUV-Drawing.png';a.href=canvas.toDataURL();a.click()};
+
+canvas.onpointerdown=e=>{
+ drawing=true;
+ const r=canvas.getBoundingClientRect();
+ ctx.beginPath();
+ ctx.moveTo(e.clientX-r.left,e.clientY-r.top);
+ canvas.setPointerCapture(e.pointerId);
+};
+
+canvas.onpointermove=e=>{
+ if(!drawing)return;
+ const r=canvas.getBoundingClientRect();
+ ctx.lineTo(e.clientX-r.left,e.clientY-r.top);
+ ctx.stroke();
+};
+
+canvas.onpointerup=()=>drawing=false;
+canvas.onpointercancel=()=>drawing=false;
+
+document.getElementById('clearBtn').onclick=()=>{
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+};
+
+document.getElementById('saveBtn').onclick=()=>{
+ const a=document.createElement('a');
+ a.download='NUV-Drawing.png';
+ a.href=canvas.toDataURL();
+ a.click();
+};
 </script>
 </body>
 </html>
