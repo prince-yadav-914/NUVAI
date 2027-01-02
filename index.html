@@ -482,4 +482,332 @@ canvas{
 
 </main>
 
+
+<script>
+const $=id=>document.getElementById(id);
+
+let currentPage='chat';
+let lessonPoint=1;
+let stopLesson=false;
+let speaking=false;
+let currentPhoto='';
+let drawingReady=false;
+
+const langInfo={
+ Hindi:{code:'hi-IN',name:'Hindi'},
+ English:{code:'en-US',name:'English'},
+ Bengali:{code:'bn-IN',name:'Bengali'},
+ Gujarati:{code:'gu-IN',name:'Gujarati'},
+ Marathi:{code:'mr-IN',name:'Marathi'},
+ Tamil:{code:'ta-IN',name:'Tamil'},
+ Telugu:{code:'te-IN',name:'Telugu'},
+ Punjabi:{code:'pa-IN',name:'Punjabi'},
+ Urdu:{code:'ur-IN',name:'Urdu'},
+ Kannada:{code:'kn-IN',name:'Kannada'},
+ Malayalam:{code:'ml-IN',name:'Malayalam'},
+ Odia:{code:'or-IN',name:'Odia'}
+};
+
+function selectedLang(){
+ return $('languageSelect').value||'Hindi';
+}
+function langCode(){
+ return (langInfo[selectedLang()]||langInfo.Hindi).code;
+}
+function speak(text){
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=langCode();
+ const voices=speechSynthesis.getVoices();
+ const voice=voices.find(v=>v.lang.toLowerCase()===u.lang.toLowerCase())
+ ||voices.find(v=>v.lang.toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));
+ if(voice)u.voice=voice;
+ speechSynthesis.speak(u);
+}
+function stopVoice(){
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+}
+
+async function ai(prompt,mode='chat',imageData){
+ const r=await fetch('/api/ask',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+   prompt,mode,
+   image:imageData||undefined
+  })
+ });
+ const d=await r.json();
+ if(!r.ok)throw new Error(d.error||'Server error');
+ return d.answer||'मुझे जवाब नहीं मिला।';
+}
+
+function showPage(page){
+ currentPage=page;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const target=$(page);
+ if(target)target.classList.add('active');
+ $('menu').classList.remove('show');
+ $('shade').classList.remove('show');
+ if(page==='drawing')setTimeout(setupCanvas,100);
+}
+$('menuBtn').onclick=()=>{
+ $('menu').classList.toggle('show');
+ $('shade').classList.toggle('show');
+};
+$('shade').onclick=()=>{
+ $('menu').classList.remove('show');
+ $('shade').classList.remove('show');
+};
+document.querySelectorAll('[data-page]').forEach(btn=>{
+ btn.onclick=()=>showPage(btn.dataset.page);
+});
+
+function addMessage(who,message){
+ const div=document.createElement('div');
+ div.className='message '+(who==='user'?'user':'bot');
+ div.textContent=message;
+ $('messages').appendChild(div);
+ $('messages').scrollTop=$('messages').scrollHeight;
+ return div;
+}
+
+$('chatInput').required=false;
+$('photoBtn').onclick=()=>$('photoInput').click();
+$('photoInput').onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  currentPhoto=reader.result;
+  $('photoPreview').textContent='फोटो चुनी गई है।';
+ };
+ reader.readAsDataURL(file);
+};
+
+$('chatForm').onsubmit=async e=>{
+ e.preventDefault();
+ const question=$('chatInput').value.trim();
+ if(!question&&!currentPhoto)return;
+ addMessage('user',question||'इस फोटो के बारे में बताओ।');
+ const photo=currentPhoto;
+ $('chatInput').value='';
+ currentPhoto='';
+ $('photoInput').value='';
+ $('photoPreview').textContent='';
+ const waiting=addMessage('bot','NUV AI सोच रहा है…');
+ try{
+  const answer=await ai(question||'इस फोटो को ध्यान से देखकर समझाओ।','chat',photo);
+  waiting.textContent=answer;
+ }catch(err){
+  waiting.textContent='माफ़ कीजिए, अभी जवाब नहीं मिल पाया। '+err.message;
+ }
+};
+
+function lessonKey(){
+ return 'nuv_progress_'+[
+  $('classSelect').value,
+  $('subjectSelect').value,
+  $('chapterSelect').value
+ ].join('_');
+}
+function getSavedPoint(){
+ try{return Math.max(1,Number(localStorage.getItem(lessonKey()))||1);}
+ catch(e){return 1;}
+}
+function updateContinueButton(){
+ const saved=getSavedPoint();
+ $('continueLesson').textContent=saved>6?'पाठ पूरा हो गया':'आगे पढ़ें (पॉइंट '+saved+')';
+ $('continueLesson').disabled=saved>6;
+}
+function noteSave(text){
+ try{
+  const notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');
+  notes.push({text, date:new Date().toLocaleString()});
+  localStorage.setItem('nuv_notes',JSON.stringify(notes));
+  renderNotes();
+ }catch(e){}
+}
+function renderNotes(){
+ let notes=[];
+ try{notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');}catch(e){}
+ $('notesList').innerHTML='';
+ notes.forEach((n,i)=>{
+  const item=document.createElement('div');
+  item.className='note';
+  const p=document.createElement('p');
+  p.textContent=n.text;
+  const del=document.createElement('button');
+  del.textContent='हटाएँ';
+  del.onclick=()=>{
+   notes.splice(i,1);
+   localStorage.setItem('nuv_notes',JSON.stringify(notes));
+   renderNotes();
+  };
+  item.append(p,del);
+  $('notesList').appendChild(item);
+ });
+}
+$('downloadNotes').onclick=()=>{
+ let notes=[];
+ try{notes=JSON.parse(localStorage.getItem('nuv_notes')||'[]');}catch(e){}
+ const content=notes.map(n=>n.text).join('\n\n----------------\n\n');
+ const blob=new Blob([content||'अभी कोई नोट नहीं है।'],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='NUV-My-Notes.txt';a.click();
+ URL.revokeObjectURL(url);
+};
+
+async function chapterIntro(){
+ const chapter=$('chapterSelect').value;
+ if(!chapter)return;
+ $('caption').textContent='Alex अध्याय का परिचय दे रहा है…';
+ const prompt=`You are Alex, a friendly teacher. Give a short and clear introduction to the chapter "${chapter}" for class ${$('classSelect').value}, subject ${$('subjectSelect').value}. Output ONLY in ${selectedLang()}. Do not use English unless the selected language is English. Explain what the student will learn in this chapter in 3-5 simple sentences.`;
+ try{
+  const intro=await ai(prompt,'teacher');
+  $('board').textContent=intro;
+  $('caption').textContent='Alex • अध्याय का परिचय';
+  speak(intro);
+ }catch(e){
+  $('caption').textContent='परिचय लोड नहीं हो पाया।';
+ }
+}
+$('chapterSelect').addEventListener('change',chapterIntro);
+$('languageSelect').addEventListener('change',()=>{
+ stopVoice();
+ updateContinueButton();
+});
+
+function lessonPrompt(point){
+ return `You are Alex, a patient and friendly teacher.
+Teach class ${$('classSelect').value}, subject ${$('subjectSelect').value}, chapter ${$('chapterSelect').value}.
+This is learning point ${point} out of 6.
+Explain ONLY this one point in simple ${selectedLang()}.
+The blackboard text and spoken explanation must both be in ${selectedLang()}.
+Do not use English unless English is selected.
+Use a short heading and a clear explanation with one example.
+Do not mention other learning points.
+Keep it suitable for a student.`;
+}
+async function startLesson(){
+ if(!$('chapterSelect').value){
+  $('caption').textContent='पहले अध्याय चुनिए।';
+  return;
+ }
+ stopLesson=false;
+ stopVoice();
+ let point=getSavedPoint();
+ if(point>6){
+  $('caption').textContent='यह अध्याय पूरा हो चुका है।';
+  return;
+ }
+ $('startLesson').disabled=true;
+ $('continueLesson').disabled=true;
+ $('stopBtn').disabled=false;
+ try{
+  while(point<=6&&!stopLesson){
+   lessonPoint=point;
+   $('caption').textContent=`Alex पढ़ा रहा है • पॉइंट ${point}/6`;
+   $('progressText').textContent=`प्रगति: ${point-1}/6`;
+   const answer=await ai(lessonPrompt(point),'teacher');
+   if(stopLesson)break;
+   $('board').textContent=answer;
+   noteSave(answer);
+   speak(answer);
+   await new Promise(resolve=>{
+    const check=()=>{
+     if(stopLesson||!speechSynthesis.speaking&&!speechSynthesis.pending){
+      resolve();
+     }else setTimeout(check,300);
+    };
+    check();
+   });
+   if(stopLesson)break;
+   point++;
+   try{localStorage.setItem(lessonKey(),String(point));}catch(e){}
+   $('progressText').textContent=`प्रगति: ${point-1}/6`;
+  }
+  if(point>6){
+   $('caption').textContent='शाबाश! यह अध्याय पूरा हो गया।';
+   $('board').textContent='बहुत अच्छा! आपने यह अध्याय पूरा कर लिया है।';
+  }else{
+   $('caption').textContent='पाठ रोक दिया गया। आप बाद में आगे पढ़ सकते हैं।';
+  }
+ }catch(e){
+  $('caption').textContent='कुछ समस्या आई: '+e.message;
+ }finally{
+  $('startLesson').disabled=false;
+  $('continueLesson').disabled=false;
+  $('stopBtn').disabled=true;
+  updateContinueButton();
+ }
+}
+$('startLesson').onclick=startLesson;
+$('continueLesson').onclick=startLesson;
+$('stopBtn').onclick=()=>{
+ stopLesson=true;
+ stopVoice();
+};
+$('speakBtn').onclick=()=>{
+ const text=$('board').textContent.trim();
+ if(text)speak(text);
+};
+
+renderNotes();
+updateContinueButton();
+
+/* Drawing canvas */
+let ctx=null, drawing=false, lastX=0,lastY=0;
+function setupCanvas(){
+ const canvas=$('canvas');
+ if(!canvas)return;
+ const rect=canvas.getBoundingClientRect();
+ if(rect.width===0)return;
+ const ratio=window.devicePixelRatio||1;
+ const old=canvas.toDataURL();
+ canvas.width=rect.width*ratio;
+ canvas.height=Math.max(300,rect.height)*ratio;
+ ctx=canvas.getContext('2d');
+ ctx.scale(ratio,ratio);
+ ctx.lineWidth=3;
+ ctx.lineCap='round';
+ ctx.strokeStyle='#17243a';
+ const img=new Image();
+ img.onload=()=>ctx.drawImage(img,0,0,rect.width,Math.max(300,rect.height));
+ if(old.length>100)img.src=old;
+}
+function position(e){
+ const rect=$('canvas').getBoundingClientRect();
+ return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+}
+$('canvas').addEventListener('pointerdown',e=>{
+ drawing=true;
+ $('canvas').setPointerCapture(e.pointerId);
+ const p=position(e);lastX=p.x;lastY=p.y;
+});
+$('canvas').addEventListener('pointermove',e=>{
+ if(!drawing)return;
+ const p=position(e);
+ ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();
+ lastX=p.x;lastY=p.y;
+});
+$('canvas').addEventListener('pointerup',()=>drawing=false);
+$('canvas').addEventListener('pointercancel',()=>drawing=false);
+$('clearBtn').onclick=()=>{
+ if(ctx)ctx.clearRect(0,0,$('canvas').width,$('canvas').height);
+};
+$('saveBtn').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=$('canvas').toDataURL('image/png');
+ a.download='NUV-Drawing.png';
+ a.click();
+};
+window.addEventListener('resize',()=>{
+ if(currentPage==='drawing')setupCanvas();
+});
+</script>
+</body>
+</html>
 <!-- दूसरा हिस्सा यहाँ से शुरू होगा -->
